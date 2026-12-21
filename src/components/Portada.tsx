@@ -67,9 +67,9 @@ export default function Portada() {
     offset: ["start start", "end start"],
   });
   const factor = menosMovimiento ? 0 : esMovil ? 0.35 : 1;
-  const fotoY = useTransform(scrollYProgress, [0, 1], [0, 64 * factor]);
-  const titularY = useTransform(scrollYProgress, [0, 1], [0, -28 * factor]);
-  const cintaX = useTransform(scrollYProgress, [0, 1], [0, -180 * factor]);
+  const fotoY = useTransform(scrollYProgress, [0, 1], [0, 36 * factor]);
+  const titularY = useTransform(scrollYProgress, [0, 1], [0, -14 * factor]);
+  const cintaX = useTransform(scrollYProgress, [0, 1], [0, -90 * factor]);
 
   return (
     <MotionConfig reducedMotion="user">

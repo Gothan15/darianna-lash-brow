@@ -93,7 +93,7 @@ export default function Acordeon() {
               {/* Nombre siempre visible sobre franja sólida: en el panel
                   cerrado de escritorio va de lado, como lomo de libro. */}
               {!activo && (
-                <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-tinta px-4 py-2 font-titular text-base font-medium text-blanco-frio md:inset-x-auto md:top-0 md:bottom-0 md:left-0 md:flex md:items-end md:px-3 md:py-5">
+                <p className="pointer-events-none absolute inset-x-0 bottom-0 bg-blanco-frio/95 px-4 py-2 font-titular text-base font-medium text-tinta md:inset-x-auto md:top-0 md:bottom-0 md:left-0 md:flex md:items-end md:px-3 md:py-5">
                   <span className="md:[writing-mode:vertical-rl] md:rotate-180">
                     {panel.nombre}
                   </span>
@@ -101,7 +101,7 @@ export default function Acordeon() {
               )}
 
               {activo && (
-                <div className="absolute inset-x-0 bottom-0 bg-tinta-elevada px-5 py-4 text-blanco-frio">
+                <div className="absolute inset-x-0 bottom-0 bg-blanco-frio/95 px-5 py-4 text-tinta">
                   <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
                     <h3 className="font-titular text-3xl font-semibold">
                       {panel.nombre}
@@ -110,7 +110,7 @@ export default function Acordeon() {
                       {precioVisible(panel.precioUsd)}
                     </p>
                   </div>
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-blanco-frio/75">
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-gris-texto">
                     {panel.detalle}
                   </p>
                   <a
@@ -118,7 +118,7 @@ export default function Acordeon() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Reservar ${panel.nombre} por WhatsApp`}
-                    className="boton-luz mt-4 inline-block px-6 py-3 font-semibold text-white"
+                    className="mt-4 inline-block bg-morado px-6 py-3 font-semibold text-white transition-colors hover:bg-morado-oscuro"
                   >
                     Reservar este servicio
                   </a>

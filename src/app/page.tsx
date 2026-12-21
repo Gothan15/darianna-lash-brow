@@ -9,6 +9,7 @@ import Link from "next/link";
 import Portada from "@/components/Portada";
 import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
+import FotoRevelada from "@/components/FotoRevelada";
 import {
   cupVisible,
   enlaceWhatsApp,
@@ -73,8 +74,8 @@ function GrupoServicios({
   );
 }
 
-// Pasos reales de la reserva. Aquí la numeración sí es secuencia: cada paso
-// va después del anterior, por eso lleva número y no es decoración.
+// Pasos reales de la reserva, sin números: Gothan los quitó el 2026-12-21,
+// el orden se lee solo y el número grande dolía más que ayudaba.
 const pasosReserva = [
   {
     titulo: "Escribe por WhatsApp",
@@ -156,18 +157,15 @@ export default function Pagina() {
 
         {/* Cómo reservar, en claro: la portada ya es el bloque negro y
             cada zona se comporta distinto al bajar. */ }
-        <section className="border-y border-linea">
+        <section className="bg-[#f3edf9]">
           <div className="grid md:grid-cols-12">
             <div className="px-5 py-16 sm:px-8 md:col-span-7 md:py-24 lg:px-14">
               <h2 className="font-titular ajuste-optico text-4xl font-semibold sm:text-5xl">
                 Cómo reservar
               </h2>
               <ol className="mt-12 space-y-10">
-                {pasosReserva.map((paso, indice) => (
-                  <li key={paso.titulo} className="flex gap-6">
-                    <span className="font-titular text-4xl font-semibold text-morado">
-                      {indice + 1}
-                    </span>
+                {pasosReserva.map((paso) => (
+                  <li key={paso.titulo} className="border-t border-linea pt-6 first:border-t-0 first:pt-0">
                     <div>
                       <h3 className="font-titular text-2xl font-medium">
                         {paso.titulo}
@@ -189,12 +187,10 @@ export default function Pagina() {
               </a>
             </div>
             <div className="relative min-h-80 md:col-span-5">
-              <Image
+              <FotoRevelada
                 src="/images/stock-provisional-aplicando-pestanas.jpg"
                 alt="Aplicación de pestañas con pinzas y parche bajo el ojo"
-                fill
-                sizes="(max-width: 767px) 100vw, 42vw"
-                className="object-cover object-[50%_35%]"
+                encuadre="object-[50%_35%]"
               />
             </div>
           </div>
@@ -203,12 +199,10 @@ export default function Pagina() {
         {/* Ubicación y horario */}
         <section className="grid md:grid-cols-12">
           <div className="relative order-2 min-h-72 md:order-1 md:col-span-5">
-            <Image
+            <FotoRevelada
               src="/images/stock-provisional-ojo-cerrado.jpg"
               alt="Primer plano de un ojo cerrado con las pestañas marcadas"
-              fill
-              sizes="(max-width: 767px) 100vw, 42vw"
-              className="object-cover object-[60%_45%]"
+              encuadre="object-[60%_45%]"
             />
           </div>
           <div className="order-1 px-5 py-16 sm:px-8 md:order-2 md:col-span-7 md:py-24 lg:px-14">
