@@ -10,6 +10,7 @@ import Portada from "@/components/Portada";
 import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
 import FotoRevelada from "@/components/FotoRevelada";
+import BotonReserva from "@/components/BotonReserva";
 import {
   cupVisible,
   enlaceWhatsApp,
@@ -39,15 +40,12 @@ function FilaServicio({ servicio }: { servicio: Servicio }) {
           ≈ {cupVisible(servicio.cupReferencia)}
         </span>
       </p>
-      <a
-        href={enlaceWhatsApp(servicio.nombre.toLowerCase())}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Reservar ${servicio.nombre} por WhatsApp`}
-        className="col-span-2 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro sm:col-span-1 sm:self-center"
+      <BotonReserva
+        tratamiento={servicio.nombre}
+        className="col-span-2 cursor-pointer text-left font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro sm:col-span-1 sm:self-center"
       >
         Reservar
-      </a>
+      </BotonReserva>
     </li>
   );
 }

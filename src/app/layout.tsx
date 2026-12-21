@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Bodoni_Moda } from "next/font/google";
 import "./globals.css";
+import DialogoReserva from "@/components/DialogoReserva";
 
 // Bodoni Moda en titulares: es la tipografía de la identidad elegida.
 // Archivo en el texto corrido, legible en precios y pasos sin robar protagonismo.
@@ -57,7 +58,8 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={`${bodoni.variable} ${archivo.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">{children}<DialogoReserva />
+      </body>
     </html>
   );
 }

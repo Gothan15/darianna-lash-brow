@@ -176,3 +176,17 @@ h3 {
 .ajuste-optico {
   margin-left: -0.035em;
 }
+
+/* Cinta morada independiente: camina sola en bucle, quieto o bajando.
+   Con prefers-reduced-motion se queda quieta y se lee igual. */
+@keyframes cinta-camina {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.cinta-camina {
+  display: inline-block;
+  animation: cinta-camina 36s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinta-camina { animation: none; }
+}

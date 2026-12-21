@@ -11,7 +11,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { enlaceWhatsApp, precioVisible } from "@/data/negocio";
+import { precioVisible } from "@/data/negocio";
+import BotonReserva from "@/components/BotonReserva";
 
 const paneles = [
   {
@@ -113,15 +114,12 @@ export default function Acordeon() {
                   <p className="mt-2 max-w-md text-sm leading-relaxed text-gris-texto">
                     {panel.detalle}
                   </p>
-                  <a
-                    href={enlaceWhatsApp(panel.nombre.toLowerCase())}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Reservar ${panel.nombre} por WhatsApp`}
-                    className="mt-4 inline-block bg-morado px-6 py-3 font-semibold text-white transition-colors hover:bg-morado-oscuro"
+                  <BotonReserva
+                    tratamiento={panel.nombre}
+                    className="relative z-10 mt-4 inline-block cursor-pointer bg-morado px-6 py-3 font-semibold text-white transition-colors hover:bg-morado-oscuro"
                   >
                     Reservar este servicio
-                  </a>
+                  </BotonReserva>
                 </div>
               )}
             </article>

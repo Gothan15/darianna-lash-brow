@@ -25,6 +25,7 @@ import {
 } from "framer-motion";
 import { enlaceWhatsApp, negocio } from "@/data/negocio";
 import Image from "next/image";
+import BotonReserva from "@/components/BotonReserva";
 
 const palabras = ["arreglada.", "lista.", "sin rímel."];
 
@@ -69,7 +70,6 @@ export default function Portada() {
   const factor = menosMovimiento ? 0 : esMovil ? 0.35 : 1;
   const fotoY = useTransform(scrollYProgress, [0, 1], [0, 36 * factor]);
   const titularY = useTransform(scrollYProgress, [0, 1], [0, -14 * factor]);
-  const cintaX = useTransform(scrollYProgress, [0, 1], [0, -90 * factor]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -211,17 +211,14 @@ export default function Portada() {
           aria-hidden="true"
           className="relative order-3 overflow-hidden bg-morado py-3 text-white [mask-image:linear-gradient(90deg,transparent,black_28px,black_calc(100%-28px),transparent)]"
         >
-          <motion.p
-            style={{ x: cintaX }}
-            className="font-titular text-lg font-medium whitespace-nowrap"
-          >
-            {Array.from({ length: 4 })
+          <p className="cinta-camina font-titular text-lg font-medium whitespace-nowrap">
+            {Array.from({ length: 8 })
               .map(
                 () =>
                   "Pestañas de punto 3 USD / Cejas 4K 4 USD / Laminado 3 USD / Cita previa de lunes a sábado / ",
               )
               .join("")}
-          </motion.p>
+          </p>
         </div>
       </section>
     </MotionConfig>
