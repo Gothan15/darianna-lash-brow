@@ -70,7 +70,7 @@ export default function Acordeon() {
           return (
             <article
               key={panel.nombre}
-              className="relative min-h-0 overflow-hidden bg-tinta transition-[flex-grow] duration-500 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+              className="relative min-h-0 overflow-hidden bg-tinta transition-[flex-grow] duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               style={{ flexGrow: activo ? 6 : 1, flexBasis: 0 }}
             >
               <Image

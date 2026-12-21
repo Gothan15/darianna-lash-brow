@@ -21,7 +21,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
   description:
-    "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó, Diez de Octubre. Cita previa por WhatsApp, lunes a sábado de 9:00 a. m. a 5:00 p. m. Se paga en CUP al cambio del día.",
+    "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Cita previa por WhatsApp, lun a sáb 9:00 a. m. a 5:00 p. m. Pago en CUP al cambio del día.",
   // Vista previa al compartir por WhatsApp o Instagram: sin esto, el enlace
   // sale pelado. La foto es la provisional de portada; al poner trabajos
   // reales de Darianna, cambiar también esta ruta.
@@ -33,7 +33,9 @@ export const metadata: Metadata = {
     locale: "es_CU",
     images: [
       {
-        url: "/images/stock-provisional-cejas-pinzas.jpg",
+        url: "/images/compartir-1200x630.jpg",
+        width: 1200,
+        height: 630,
         alt: "Primer plano de una ceja trabajada con pinzas",
       },
     ],
@@ -43,7 +45,7 @@ export const metadata: Metadata = {
     title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
     description:
       "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Cita previa por WhatsApp.",
-    images: ["/images/stock-provisional-cejas-pinzas.jpg"],
+    images: ["/images/compartir-1200x630.jpg"],
   },
 };
 

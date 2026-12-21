@@ -81,7 +81,7 @@ export default function Portada() {
             con sombra de contacto hacia el texto, como luz de estudio.
             En móvil va debajo del botón, sin empujar precio ni horario
             fuera de la primera pantalla. */}
-        <div className="relative order-2 h-64 overflow-hidden sm:h-80 md:absolute md:inset-y-0 md:right-0 md:order-none md:h-auto md:w-[42%] md:shadow-[-32px_0_64px_rgba(0,0,0,0.5)]">
+        <div className="relative order-2 h-64 overflow-hidden sm:h-80 md:absolute md:inset-y-0 md:right-0 md:order-none md:h-auto md:w-[42%] md:shadow-[-32px_0_64px_rgba(23,18,31,0.5)]">
           <motion.div style={{ y: fotoY }} className="absolute inset-0 scale-110">
             <Image
               src="/images/stock-provisional-cejas-pinzas.jpg"
