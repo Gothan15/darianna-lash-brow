@@ -1,0 +1,323 @@
+// Landing de una sola página. Orden pensado para la clienta que llega desde
+// WhatsApp o Instagram: precio y horario primero, servicios con su reserva,
+// cómo se aparta la cita, dónde queda y las dudas cortas al final.
+// Sin sección de testimonios: todavía no hay ninguno real que enseñar.
+
+import Image from "next/image";
+import Link from "next/link";
+import Portada from "@/components/Portada";
+import Acordeon from "@/components/Acordeon";
+import {
+  cupVisible,
+  enlaceWhatsApp,
+  negocio,
+  precioVisible,
+  serviciosCejas,
+  serviciosPestanas,
+  type Servicio,
+} from "@/data/negocio";
+
+// Fila editorial de servicio: nombre, duración, precio y reserva en una línea
+// de lectura, separadas por filetes. Sin tarjetas: nada compite con el precio.
+function FilaServicio({ servicio }: { servicio: Servicio }) {
+  return (
+    <li className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-linea py-5 sm:grid-cols-[1fr_auto_auto] sm:gap-x-10">
+      <div>
+        <h3 className="font-titular text-2xl font-medium">{servicio.nombre}</h3>
+        <p className="mt-1 text-sm text-gris-texto">
+          1 hora{servicio.nota ? `. ${servicio.nota}` : ""}
+        </p>
+      </div>
+      <p className="text-right">
+        <span className="font-titular text-3xl font-semibold">
+          {precioVisible(servicio.precioUsd)}
+        </span>
+        <span className="block text-sm text-gris-texto">
+          ≈ {cupVisible(servicio.cupReferencia)}
+        </span>
+      </p>
+      <a
+        href={enlaceWhatsApp(servicio.nombre.toLowerCase())}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Reservar ${servicio.nombre} por WhatsApp`}
+        className="col-span-2 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro sm:col-span-1 sm:self-center"
+      >
+        Reservar
+      </a>
+    </li>
+  );
+}
+
+function GrupoServicios({
+  titulo,
+  servicios,
+}: {
+  titulo: string;
+  servicios: Servicio[];
+}) {
+  return (
+    <div>
+      <h3 className="sr-only">{titulo}</h3>
+      <p aria-hidden="true" className="font-titular text-xl font-medium">
+        {titulo}
+      </p>
+      <ul className="mt-2 border-b border-linea">
+        {servicios.map((servicio) => (
+          <FilaServicio key={servicio.nombre} servicio={servicio} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Pasos reales de la reserva. Aquí la numeración sí es secuencia: cada paso
+// va después del anterior, por eso lleva número y no es decoración.
+const pasosReserva = [
+  {
+    titulo: "Escribe por WhatsApp",
+    texto:
+      "Toca el servicio que quieres y el mensaje sale ya escrito. Solo añade el día que te viene bien.",
+  },
+  {
+    titulo: "Darianna confirma la hora",
+    texto:
+      "Atiende de lunes a sábado, de 9:00 a. m. a 5:00 p. m., y cada servicio ocupa una hora.",
+  },
+  {
+    titulo: "Aparta con la seña",
+    texto:
+      "La cita se aparta con la mitad del precio del servicio. Al escribir, Darianna te dice cómo enviarla.",
+  },
+  {
+    titulo: "Ven a tu hora",
+    texto: `Te espera en ${negocio.direccion}, ${negocio.zona}.`,
+  },
+];
+
+const preguntas = [
+  {
+    pregunta: "¿Atiende sin cita?",
+    respuesta:
+      "No: todo es con cita previa por WhatsApp, para que tu hora sea solo tuya.",
+  },
+  {
+    pregunta: "¿Cuánto dura cada servicio?",
+    respuesta: "Una hora, cualquiera de los de la lista.",
+  },
+  {
+    pregunta: "¿Por qué la seña?",
+    respuesta:
+      "La mitad del servicio aparta tu hora en la agenda: esa hora deja de ofrecerse a otra clienta.",
+  },
+  {
+    pregunta: "¿Cómo se paga?",
+    respuesta:
+      "En CUP, al cambio del día. Los precios en CUP de esta página son la referencia del 20 de diciembre de 2026.",
+  },
+  {
+    pregunta: "¿El retoque siempre cuesta 2 USD?",
+    respuesta:
+      "Depende del estado en que lleguen las pestañas; Darianna te lo confirma al escribirle.",
+  },
+];
+
+export default function Pagina() {
+  return (
+    <>
+      <main>
+        <Portada />
+
+        <Acordeon />
+
+        {/* Servicios y precios */}
+        <section id="servicios" className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
+          <div className="max-w-4xl">
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Servicios y precios
+            </h2>
+            <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto">
+              Precios en USD y su equivalente en CUP del 20 de diciembre de
+              2026. Se paga en CUP al cambio del día de tu cita.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-20">
+            <GrupoServicios titulo="Pestañas" servicios={serviciosPestanas} />
+            <GrupoServicios titulo="Cejas" servicios={serviciosCejas} />
+          </div>
+        </section>
+
+        {/* Cómo reservar, en claro: la portada ya es el bloque negro y
+            cada zona se comporta distinto al bajar. */ }
+        <section className="border-y border-linea">
+          <div className="grid md:grid-cols-12">
+            <div className="px-5 py-16 sm:px-8 md:col-span-7 md:py-24 lg:px-14">
+              <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+                Cómo reservar
+              </h2>
+              <ol className="mt-12 space-y-10">
+                {pasosReserva.map((paso, indice) => (
+                  <li key={paso.titulo} className="flex gap-6">
+                    <span className="font-titular text-4xl font-semibold text-morado">
+                      {indice + 1}
+                    </span>
+                    <div>
+                      <h3 className="font-titular text-2xl font-medium">
+                        {paso.titulo}
+                      </h3>
+                      <p className="mt-2 max-w-lg leading-relaxed text-gris-texto">
+                        {paso.texto}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <a
+                href={enlaceWhatsApp()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="boton-luz mt-14 inline-block px-7 py-4 font-semibold text-white"
+              >
+                Escribir al {negocio.whatsappVisible}
+              </a>
+            </div>
+            <div className="relative min-h-80 md:col-span-5">
+              <Image
+                src="/images/stock-provisional-aplicando-pestanas.jpg"
+                alt="Aplicación de pestañas con pinzas y parche bajo el ojo"
+                fill
+                sizes="(max-width: 767px) 100vw, 42vw"
+                className="object-cover object-[50%_35%]"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Ubicación y horario */}
+        <section className="grid md:grid-cols-12">
+          <div className="relative order-2 min-h-72 md:order-1 md:col-span-5">
+            <Image
+              src="/images/stock-provisional-ojo-cerrado.jpg"
+              alt="Primer plano de un ojo cerrado con las pestañas marcadas"
+              fill
+              sizes="(max-width: 767px) 100vw, 42vw"
+              className="object-cover object-[60%_45%]"
+            />
+          </div>
+          <div className="order-1 px-5 py-16 sm:px-8 md:order-2 md:col-span-7 md:py-24 lg:px-14">
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Dónde queda
+            </h2>
+            <p className="mt-8 font-titular text-3xl leading-snug font-medium text-balance sm:text-4xl">
+              {negocio.direccion}
+            </p>
+            <p className="mt-3 text-lg text-gris-texto">{negocio.zona}</p>
+
+            <dl className="mt-12 max-w-lg">
+              <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
+                <dt className="font-medium">Horario</dt>
+                <dd className="text-right text-gris-texto">{negocio.horarioCorto}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
+                <dt className="font-medium">Citas</dt>
+                <dd className="text-right text-gris-texto">
+                  Solo con cita previa por WhatsApp
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-6 border-y border-linea py-4">
+                <dt className="font-medium">WhatsApp</dt>
+                <dd className="text-right">
+                  <a
+                    href={enlaceWhatsApp()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
+                  >
+                    {negocio.whatsappVisible}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        {/* Preguntas frecuentes con datos del negocio, sin relleno. */}
+        <section className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
+          <div className="max-w-3xl">
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Antes de reservar
+            </h2>
+            <div className="mt-10">
+              {preguntas.map((item) => (
+                <details
+                  key={item.pregunta}
+                  className="group border-t border-linea last:border-b"
+                >
+                  <summary className="cursor-pointer list-none py-5 font-titular text-2xl font-medium marker:hidden hover:text-morado [&::-webkit-details-marker]:hidden">
+                    {item.pregunta}
+                    <span
+                      aria-hidden="true"
+                      className="float-right font-texto text-xl text-morado group-open:hidden"
+                    >
+                      +
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="float-right hidden font-texto text-xl text-morado group-open:inline"
+                    >
+                      −
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-6 leading-relaxed text-gris-texto">
+                    {item.respuesta}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-tinta px-5 py-12 text-blanco-frio sm:px-8 lg:px-14">
+        <p className="font-titular text-3xl font-semibold">{negocio.nombre}</p>
+        <p className="mt-3 text-blanco-frio/75">
+          {negocio.direccion}, {negocio.zona}
+        </p>
+        <p className="mt-1 text-blanco-frio/75">
+          {negocio.horario} WhatsApp {negocio.whatsappVisible}
+        </p>
+        <p className="mt-8 max-w-xl text-sm leading-relaxed text-blanco-frio/70">
+          Fotografías provisionales de Pexels (Antoni Shkraba, Nataliya
+          Vaitkevich y Angela Roma), a cambiar por trabajos reales de Darianna.
+        </p>
+        {/* Enlaces legales del pie: privacidad y términos de reserva. */}
+        <p className="mt-6 flex gap-6 text-sm text-blanco-frio/75">
+          <Link
+            href="/privacidad"
+            className="underline-offset-4 hover:text-morado-claro hover:underline"
+          >
+            Privacidad
+          </Link>
+          <Link
+            href="/terminos"
+            className="underline-offset-4 hover:text-morado-claro hover:underline"
+          >
+            Términos de reserva
+          </Link>
+        </p>
+      </footer>
+
+      {/* Botón fijo solo en móvil: la reserva siempre a un toque,
+          sin tapar el pie gracias al hueco que deja globals.css. */}
+      <a
+        href={enlaceWhatsApp()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed inset-x-0 bottom-0 z-10 bg-morado px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center text-[15px] font-semibold whitespace-nowrap text-white md:hidden"
+      >
+        Reservar por WhatsApp: {negocio.whatsappVisible}
+      </a>
+    </>
+  );
+}

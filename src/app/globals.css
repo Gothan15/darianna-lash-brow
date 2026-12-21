@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/*
+  Color definitivo de Darianna: el morado. Neutros teñidos hacia su familia
+  (tinta casi negra con fondo morado) y blanco frío. El morado sólido solo
+  marca lo que se puede tocar para reservar; nada de degradado morado azul.
+*/
+@theme {
+  --color-tinta: #17121f;
+  /* Capa elevada sobre la tinta: lo que va delante va más claro, como el
+     modo oscuro de Apple. Se usa en la franja del panel abierto. */
+  --color-tinta-elevada: #2b2139;
+  /* Neutros en la misma familia de tono que el morado: si cada gris tira
+     para un lado, la página se ve sucia sin saber por qué. */
+  --color-blanco-frio: #f7f6f9;
+  --color-morado: #6d28a8;
+  --color-morado-oscuro: #571f87;
+  /* Morado claro solo para texto sobre la tinta oscura, donde el morado
+     profundo no llega al contraste mínimo (8,9:1 medido). */
+  --color-morado-claro: #c9a6ec;
+  --color-gris-texto: #4e4757;
+  /* Filete con alfa sobre el fondo, no gris sólido: se funde con lo que
+     tenga detrás en vez de imponer su propio color. */
+  --color-linea: rgb(23 18 31 / 0.16);
+
+  --font-titular: var(--font-bodoni), "Bodoni MT", Didot, serif;
+  --font-texto: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Quien pide menos movimiento en su teléfono no recibe ni el desplazamiento suave. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-blanco-frio);
+  color: var(--color-tinta);
+  font-family: var(--font-texto);
+  /* Nada se desplaza de lado en el teléfono, ni la cinta de la portada. */
+  overflow-x: clip;
+}
+
+/* Titulares repartidos en líneas parejas y párrafos sin palabra huérfana
+   al final: el navegador lo hace solo con estas dos reglas. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Cifras tabulares con el cero cortado: precios y teléfono se alinean y
+   el 0 no se confunde con la O. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Anillo de foco visible en todo lo que se puede tocar con teclado,
+   no solo en el botón principal. Nunca se quita. */
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-morado);
+  outline-offset: 3px;
+}
+
+/* Botón principal con luz, receta skeuomorphism de la skill: la luz viene
+   de arriba y se finge con cuatro sombras. Luz en el borde superior,
+   sombra en el inferior, sombra de contacto pegada y resplandor sutil de
+   su propio morado. Solo en el botón que reserva; al pulsar se hunde 1px
+   y la sombra pasa a interior, como un botón de verdad. */
+.boton-luz {
+  /* La etiqueta del botón nunca se parte en dos líneas. */
+  white-space: nowrap;
+  /* Degradado suavizado e interpolado en oklch: sin línea dura donde
+     termina ni gris sucio en el medio. La primera declaración es el
+     respaldo para navegadores viejos. */
+  background: linear-gradient(180deg, #7c33b5 0%, var(--color-morado) 55%, #62239a 100%);
+  background: linear-gradient(
+    in oklch 180deg,
+    #7c33b5 0%,
+    #7326ad 38%,
+    var(--color-morado) 62%,
+    #68279f 86%,
+    #62239a 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(23, 18, 31, 0.35),
+    0 6px 18px -8px rgba(109, 40, 168, 0.32);
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.boton-luz:hover {
+  background: linear-gradient(180deg, #863dbd 0%, #752cab 55%, #68279f 100%);
+}
+
+.boton-luz:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 1px rgba(23, 18, 31, 0.3);
+}
+
+.boton-luz:focus-visible {
+  outline: 2px solid var(--color-morado-claro);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton-luz {
+    transition: none;
+  }
+}
+
+/* Selección de texto con los colores de la casa, no los del navegador. */
+::selection {
+  background: var(--color-morado);
+  color: #fff;
+}
+
+/* El botón fijo de WhatsApp solo existe en móvil; se deja hueco al final
+   para que nunca tape el pie de página. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+}

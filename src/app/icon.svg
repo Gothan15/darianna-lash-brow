@@ -1,0 +1,6 @@
+<!-- Favicon: la D de Darianna en blanco sobre su morado. Una sola letra
+     grande para que se lea a 16 px en la pestaña del navegador. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="12" fill="#6d28a8"/>
+  <text x="32" y="47" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="600" fill="#f7f6f9" text-anchor="middle">D</text>
+</svg>
