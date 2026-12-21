@@ -53,7 +53,7 @@ export default function Acordeon() {
 
   return (
     <section className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
-      <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+      <h2 className="font-titular ajuste-optico text-4xl font-semibold sm:text-5xl">
         Cuatro servicios, de cerca
       </h2>
       <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto">

@@ -14,7 +14,6 @@
 // a la derecha con sombra de contacto real. Sin palabra gigante de marca:
 // aquí manda el resultado y reservar.
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -25,6 +24,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { enlaceWhatsApp, negocio } from "@/data/negocio";
+import FotoProfundidad from "@/components/FotoProfundidad";
 
 const palabras = ["arreglada.", "lista.", "sin rímel."];
 
@@ -83,13 +83,14 @@ export default function Portada() {
             fuera de la primera pantalla. */}
         <div className="relative order-2 h-64 overflow-hidden sm:h-80 md:absolute md:inset-y-0 md:right-0 md:order-none md:h-auto md:w-[42%] md:shadow-[-32px_0_64px_rgba(23,18,31,0.5)]">
           <motion.div style={{ y: fotoY }} className="absolute inset-0 scale-110">
-            <Image
+            {/* Depth map parallax de Capa Zero sobre la foto protagonista:
+                guantes y pinzas cerca, pelo lejos. Mapa sintético hecho
+                para esta foto provisional; con la foto real de Darianna
+                hay que rehacer el mapa o apagar el interruptor. */}
+            <FotoProfundidad
               src="/images/stock-provisional-cejas-pinzas.jpg"
+              mapaProfundidad="/images/profundidad-portada.jpg"
               alt="Primer plano de una ceja trabajada con pinzas"
-              fill
-              priority
-              sizes="(max-width: 767px) 100vw, 42vw"
-              className="object-cover object-[50%_30%]"
             />
           </motion.div>
         </div>

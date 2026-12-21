@@ -153,3 +153,24 @@ summary:focus-visible {
   pointer-events: none;
   opacity: 0.8;
 }
+
+/* Tipografía fina de Sergio Rovira: kerning de la fuente en titulares
+   grandes y ligaduras comunes de Bodoni en texto editorial. En precios
+   y cifras se apagan las ligaduras: un precio se lee, no se adorna. */
+h1,
+h2,
+h3 {
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+.tabular-nums {
+  font-variant-ligatures: none;
+}
+
+/* Ajuste óptico: un titular grande que empieza con letra redonda (O, C, G)
+   se empuja un pelo hacia fuera para parecer alineado con el resto.
+   Lo matemático se ve torcido; manda el ojo. */
+.ajuste-optico {
+  margin-left: -0.035em;
+}

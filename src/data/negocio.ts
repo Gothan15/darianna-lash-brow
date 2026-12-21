@@ -66,3 +66,27 @@ export function precioVisible(precioUsd: number): string {
 export function cupVisible(cup: number): string {
   return `${cup.toLocaleString("es-ES").replace(/\./g, " ")} CUP`;
 }
+
+// Testimonios reales, con nombre y permiso de la clienta. Mientras esta
+// lista esté vacía, la sección de confianza no se renderiza: nada de
+// prueba social inventada. Al llegar el primero, se escribe aquí tal
+// cual lo dijo la clienta y la sección aparece sola.
+export type Testimonio = {
+  frase: string;
+  nombre: string;
+  servicio?: string;
+};
+
+export const testimonios: Testimonio[] = [];
+
+// Pares antes/después de trabajos reales de Darianna, mismo encuadre en
+// las dos fotos o el cruce salta. Sin par real no se renderiza nada:
+// las fotos de stock no sirven para fingir un resultado.
+export type AntesDespues = {
+  antes: string;
+  despues: string;
+  alt: string;
+  servicio: string;
+};
+
+export const antesDespues: AntesDespues[] = [];

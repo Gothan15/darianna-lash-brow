@@ -19,6 +19,8 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
+  // Dirección real de producción: resuelve la vista previa al compartir.
+  metadataBase: new URL("https://darianna-lash-brow.vercel.app"),
   title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
   description:
     "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Cita previa por WhatsApp, lun a sáb 9:00 a. m. a 5:00 p. m. Pago en CUP al cambio del día.",
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
     description:
       "Pestañas de punto 3 USD y cejas 4K 4 USD. Cita previa por WhatsApp, lunes a sábado de 9:00 a. m. a 5:00 p. m.",
     type: "website",
+    url: "https://darianna-lash-brow.vercel.app",
     locale: "es_CU",
     images: [
       {

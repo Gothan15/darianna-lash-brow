@@ -1,12 +1,14 @@
 // Landing de una sola página. Orden pensado para la clienta que llega desde
 // WhatsApp o Instagram: precio y horario primero, servicios con su reserva,
 // cómo se aparta la cita, dónde queda y las dudas cortas al final.
-// Sin sección de testimonios: todavía no hay ninguno real que enseñar.
+// Testimonios y antes/después viven en Confianza, ocultos hasta que
+// haya material real con nombre y permiso. Nada inventado.
 
 import Image from "next/image";
 import Link from "next/link";
 import Portada from "@/components/Portada";
 import Acordeon from "@/components/Acordeon";
+import Confianza from "@/components/Confianza";
 import {
   cupVisible,
   enlaceWhatsApp,
@@ -148,12 +150,16 @@ export default function Pagina() {
           </div>
         </section>
 
+        {/* Confianza: testimonios y antes/después solo con material real.
+            Hoy devuelve nada y no deja hueco en la página. */}
+        <Confianza />
+
         {/* Cómo reservar, en claro: la portada ya es el bloque negro y
             cada zona se comporta distinto al bajar. */ }
         <section className="border-y border-linea">
           <div className="grid md:grid-cols-12">
             <div className="px-5 py-16 sm:px-8 md:col-span-7 md:py-24 lg:px-14">
-              <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              <h2 className="font-titular ajuste-optico text-4xl font-semibold sm:text-5xl">
                 Cómo reservar
               </h2>
               <ol className="mt-12 space-y-10">
