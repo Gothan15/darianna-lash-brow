@@ -11,7 +11,7 @@ export default function NoEncontrada() {
       <p className="font-titular text-2xl font-semibold">{negocio.nombre}</p>
 
       <div className="max-w-2xl py-16">
-        <p className="text-sm font-semibold text-morado-claro">
+        <p className="text-sm font-semibold tracking-wide text-morado-claro uppercase">
           Esta página no existe
         </p>
         <h1 className="mt-4 font-titular text-5xl leading-tight font-semibold sm:text-6xl">

@@ -48,14 +48,16 @@ body {
 
 /* Titulares repartidos en líneas parejas y párrafos sin palabra huérfana
    al final: el navegador lo hace solo con estas dos reglas. */
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
 }
 
 /* Cifras tabulares con el cero cortado: precios y teléfono se alinean y

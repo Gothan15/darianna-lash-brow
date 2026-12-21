@@ -63,7 +63,7 @@ export default function Confianza() {
   return (
     <section className="border-t border-linea px-5 py-16 sm:px-8 md:py-24 lg:px-14">
       <h2 className="font-titular ajuste-optico text-4xl font-medium sm:text-5xl">
-        Clientas que ya se despiertan arregladas
+        Clientas que ya se despiertan <em className="text-morado">arregladas</em>
       </h2>
 
       {antesDespues.length > 0 && (

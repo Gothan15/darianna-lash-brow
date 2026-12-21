@@ -7,7 +7,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Portada from "@/components/Portada";
-import Mirada from "@/components/Mirada";
+import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
 import {
   cupVisible,
@@ -19,56 +19,34 @@ import {
   type Servicio,
 } from "@/data/negocio";
 
-
-// Frase de efecto por servicio, en cristiano: la clienta compra cómo se
-// verá, no el nombre técnico. Sin superlativos ni humo.
-const efectoPorServicio: Record<string, string> = {
-  "Pestañas de punto": "La mirada hecha al despertar, sin rímel.",
-  "Retoque de pestañas": "El mantenimiento: se repone lo que cayó.",
-  "Retiro de pestañas": "Se quitan sin tirar de la tuya.",
-  Desmaquillar: "Llegas con maquillaje y no pasa nada.",
-  "Cejas 4K": "Diseño y definición, ceja enmarcada.",
-  "Laminado de cejas": "Peinada y fija, sin maquillarla cada mañana.",
-  "Depilación de cejas con cera": "Limpieza rápida del contorno.",
-  "Tinte de cejas": "Color donde la ceja se ve rala.",
-  "Depilación de cejas con pinzas": "Pelo a pelo, donde la cera no llega.",
-};
-
-// Fila de carta de servicios: nombre, duración, precio y reserva en una línea
+// Fila editorial de servicio: nombre, duración, precio y reserva en una línea
 // de lectura, separadas por filetes. Sin tarjetas: nada compite con el precio.
 function FilaServicio({ servicio }: { servicio: Servicio }) {
   return (
-    <li className="border-t border-linea py-6">
-      {/* Línea de carta seria: nombre, puntos guía y precio alineado,
-          como menú impreso. El precio manda al final de la línea. */}
-      <div className="flex items-baseline gap-3">
-        <h3 className="font-titular text-2xl font-medium sm:text-[1.7rem]">
-          {servicio.nombre}
-        </h3>
-        <span
-          aria-hidden="true"
-          className="min-w-6 flex-1 border-b border-dotted border-gris-texto/50"
-        />
-        <p className="font-titular text-[1.65rem] font-semibold whitespace-nowrap tabular-nums sm:text-3xl">
+    <li className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-linea py-5 sm:grid-cols-[1fr_auto_auto] sm:gap-x-10">
+      <div>
+        <h3 className="font-titular text-2xl font-medium">{servicio.nombre}</h3>
+        <p className="mt-1 text-sm text-gris-texto">
+          1 hora{servicio.nota ? `. ${servicio.nota}` : ""}
+        </p>
+      </div>
+      <p className="text-right">
+        <span className="font-titular text-3xl font-semibold">
           {precioVisible(servicio.precioUsd)}
-        </p>
-      </div>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <p className="max-w-md text-gris-texto">
-          {efectoPorServicio[servicio.nombre]} 1 hora
-          {servicio.nota ? `. ${servicio.nota}` : ""}. ≈{" "}
-          {cupVisible(servicio.cupReferencia)}
-        </p>
-        <a
-          href={enlaceWhatsApp(servicio.nombre.toLowerCase())}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Reservar ${servicio.nombre} por WhatsApp`}
-          className="font-semibold text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
-        >
-          Reservar
-        </a>
-      </div>
+        </span>
+        <span className="block text-sm text-gris-texto">
+          ≈ {cupVisible(servicio.cupReferencia)}
+        </span>
+      </p>
+      <a
+        href={enlaceWhatsApp(servicio.nombre.toLowerCase())}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Reservar ${servicio.nombre} por WhatsApp`}
+        className="col-span-2 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro sm:col-span-1 sm:self-center"
+      >
+        Reservar
+      </a>
     </li>
   );
 }
@@ -83,7 +61,7 @@ function GrupoServicios({
   return (
     <div>
       <h3 className="sr-only">{titulo}</h3>
-      <p aria-hidden="true" className="font-titular text-3xl font-medium italic">
+      <p aria-hidden="true" className="font-titular text-xl font-medium">
         {titulo}
       </p>
       <ul className="mt-2 border-b border-linea">
@@ -152,19 +130,17 @@ export default function Pagina() {
       <main>
         <Portada />
 
-        <Mirada />
+        <Acordeon />
 
         {/* Servicios y precios */}
-        <section id="servicios" className="border-t border-linea px-5 py-20 sm:px-8 md:py-28 lg:px-14">
+        <section id="servicios" className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
           <div className="max-w-4xl">
-            <h2 className="font-titular text-4xl leading-[1.05] font-medium sm:text-6xl">
-              La carta, sin sorpresas.
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Servicios y precios
             </h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-gris-texto">
-              Cada servicio dura una hora y se aparta con la seña de la
-              mitad. Precios en USD, se paga en CUP al cambio del día; el
-              equivalente en CUP es la referencia del 20 de diciembre de
-              2026.
+            <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto">
+              Precios en USD y su equivalente en CUP del 20 de diciembre de
+              2026. Se paga en CUP al cambio del día de tu cita.
             </p>
           </div>
 
@@ -178,113 +154,105 @@ export default function Pagina() {
             Hoy devuelve nada y no deja hueco en la página. */}
         <Confianza />
 
-        {/* Tu primera cita: pasos reales en filas con filete, sin foto
-            repetida. La numeración es secuencia de verdad. */}
-        <section className="border-t border-linea px-5 py-20 sm:px-8 md:py-28 lg:px-14">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-titular ajuste-optico text-4xl leading-[1.05] font-medium sm:text-6xl">
-              Tu primera cita.
-            </h2>
-            <p className="max-w-sm leading-relaxed text-gris-texto">
-              Sin formulario y sin cuenta: escribes, Darianna confirma la
-              hora y la cita se aparta con la seña de la mitad.
-            </p>
-          </div>
-          <ol className="mt-14 grid gap-x-16 md:grid-cols-2">
-            {pasosReserva.map((paso, indice) => (
-              <li
-                key={paso.titulo}
-                className="flex gap-6 border-t border-linea py-8"
+        {/* Cómo reservar, en claro: la portada ya es el bloque negro y
+            cada zona se comporta distinto al bajar. */ }
+        <section className="border-y border-linea">
+          <div className="grid md:grid-cols-12">
+            <div className="px-5 py-16 sm:px-8 md:col-span-7 md:py-24 lg:px-14">
+              <h2 className="font-titular ajuste-optico text-4xl font-semibold sm:text-5xl">
+                Cómo reservar
+              </h2>
+              <ol className="mt-12 space-y-10">
+                {pasosReserva.map((paso, indice) => (
+                  <li key={paso.titulo} className="flex gap-6">
+                    <span className="font-titular text-4xl font-semibold text-morado">
+                      {indice + 1}
+                    </span>
+                    <div>
+                      <h3 className="font-titular text-2xl font-medium">
+                        {paso.titulo}
+                      </h3>
+                      <p className="mt-2 max-w-lg leading-relaxed text-gris-texto">
+                        {paso.texto}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <a
+                href={enlaceWhatsApp()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="boton-luz mt-14 inline-block px-7 py-4 font-semibold text-white"
               >
-                <span className="font-titular text-5xl font-medium text-morado tabular-nums">
-                  {indice + 1}
-                </span>
-                <div>
-                  <h3 className="font-titular text-2xl font-medium">
-                    {paso.titulo}
-                  </h3>
-                  <p className="mt-2 max-w-md leading-relaxed text-gris-texto">
-                    {paso.texto}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <a
-            href={enlaceWhatsApp()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="boton-luz mt-10 inline-block px-8 py-4 font-semibold text-white"
-          >
-            Escribir al {negocio.whatsappVisible}
-          </a>
+                Escribir al {negocio.whatsappVisible}
+              </a>
+            </div>
+            <div className="relative min-h-80 md:col-span-5">
+              <Image
+                src="/images/stock-provisional-aplicando-pestanas.jpg"
+                alt="Aplicación de pestañas con pinzas y parche bajo el ojo"
+                fill
+                sizes="(max-width: 767px) 100vw, 42vw"
+                className="object-cover object-[50%_35%]"
+              />
+            </div>
+          </div>
         </section>
 
-        {/* Banda de foto a sangre antes de la dirección: la ceja con el
-            diseño marcado, encuadre ancho de revista. */}
-        <figure className="relative h-[52svh] min-h-96">
-          <Image
-            src="/images/stock-provisional-cejas-pinzas.jpg"
-            alt="Ceja con el diseño marcado mientras se trabaja con pinzas"
-            fill
-            sizes="100vw"
-            className="object-cover object-[50%_30%]"
-          />
-          <figcaption className="absolute bottom-0 left-0 bg-blanco-frio px-4 py-2 text-[13px] font-medium text-gris-texto">
-            El diseño se marca antes de tocar un pelo
-          </figcaption>
-        </figure>
+        {/* Ubicación y horario */}
+        <section className="grid md:grid-cols-12">
+          <div className="relative order-2 min-h-72 md:order-1 md:col-span-5">
+            <Image
+              src="/images/stock-provisional-ojo-cerrado.jpg"
+              alt="Primer plano de un ojo cerrado con las pestañas marcadas"
+              fill
+              sizes="(max-width: 767px) 100vw, 42vw"
+              className="object-cover object-[60%_45%]"
+            />
+          </div>
+          <div className="order-1 px-5 py-16 sm:px-8 md:order-2 md:col-span-7 md:py-24 lg:px-14">
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Dónde queda
+            </h2>
+            <p className="mt-8 font-titular text-3xl leading-snug font-medium text-balance sm:text-4xl">
+              {negocio.direccion}
+            </p>
+            <p className="mt-3 text-lg text-gris-texto">{negocio.zona}</p>
 
-        {/* Ubicación y horario, en grande y sin caja. */}
-        <section className="px-5 py-20 sm:px-8 md:py-28 lg:px-14">
-          <h2 className="text-sm font-medium text-gris-texto">
-            Dónde queda
-          </h2>
-          <p className="mt-6 max-w-4xl font-titular text-4xl leading-[1.08] font-medium text-balance sm:text-6xl">
-            {negocio.direccion},{" "}
-            Luyanó.
-          </p>
-          <p className="mt-4 text-lg text-gris-texto">{negocio.zona}</p>
-          <dl className="mt-14 grid gap-x-16 sm:grid-cols-3">
-            <div className="border-t border-linea py-5">
-              <dt className="text-[13px] font-medium text-gris-texto">
-                Horario
-              </dt>
-              <dd className="mt-2 text-lg font-medium">
-                {negocio.horarioCorto}
-              </dd>
-            </div>
-            <div className="border-t border-linea py-5">
-              <dt className="text-[13px] font-medium text-gris-texto">
-                Citas
-              </dt>
-              <dd className="mt-2 text-lg font-medium">
-                Solo con cita previa, 1 hora por servicio
-              </dd>
-            </div>
-            <div className="border-t border-linea py-5">
-              <dt className="text-[13px] font-medium text-gris-texto">
-                WhatsApp
-              </dt>
-              <dd className="mt-2 text-lg">
-                <a
-                  href={enlaceWhatsApp()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
-                >
-                  {negocio.whatsappVisible}
-                </a>
-              </dd>
-            </div>
-          </dl>
+            <dl className="mt-12 max-w-lg">
+              <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
+                <dt className="font-medium">Horario</dt>
+                <dd className="text-right text-gris-texto">{negocio.horarioCorto}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
+                <dt className="font-medium">Citas</dt>
+                <dd className="text-right text-gris-texto">
+                  Solo con cita previa por WhatsApp
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-6 border-y border-linea py-4">
+                <dt className="font-medium">WhatsApp</dt>
+                <dd className="text-right">
+                  <a
+                    href={enlaceWhatsApp()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
+                  >
+                    {negocio.whatsappVisible}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
         </section>
 
         {/* Preguntas frecuentes con datos del negocio, sin relleno. */}
-        <section className="border-t border-linea px-5 py-20 sm:px-8 md:py-28 lg:px-14">
+        <section className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
           <div className="max-w-3xl">
-            <h2 className="font-titular text-4xl leading-[1.05] font-medium sm:text-6xl">
-              Antes de reservar.
+            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+              Antes de reservar
             </h2>
             <div className="mt-10">
               {preguntas.map((item) => (
@@ -317,35 +285,32 @@ export default function Pagina() {
         </section>
       </main>
 
-      <footer className="border-t border-linea px-5 pt-16 pb-10 sm:px-8 lg:px-14">
-        <p className="font-titular text-[13vw] leading-[0.95] font-medium tracking-[-0.01em] whitespace-nowrap md:text-[7.5rem]">
-          Darianna Lash &amp; Brow
+      <footer className="bg-tinta px-5 py-12 text-blanco-frio sm:px-8 lg:px-14">
+        <p className="font-titular text-3xl font-semibold">{negocio.nombre}</p>
+        <p className="mt-3 text-blanco-frio/75">
+          {negocio.direccion}, {negocio.zona}
         </p>
-        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 border-t border-linea pt-6 text-sm text-gris-texto">
-          <p>
-            {negocio.direccion}, {negocio.zona}
-          </p>
-          <p>
-            {negocio.horario} · WhatsApp {negocio.whatsappVisible}
-          </p>
-          <p className="flex gap-6">
-            <Link
-              href="/privacidad"
-              className="underline-offset-4 hover:text-morado hover:underline"
-            >
-              Privacidad
-            </Link>
-            <Link
-              href="/terminos"
-              className="underline-offset-4 hover:text-morado hover:underline"
-            >
-              Términos de reserva
-            </Link>
-          </p>
-        </div>
-        <p className="mt-6 max-w-xl text-sm leading-relaxed text-gris-texto">
+        <p className="mt-1 text-blanco-frio/75">
+          {negocio.horario} WhatsApp {negocio.whatsappVisible}
+        </p>
+        <p className="mt-8 max-w-xl text-sm leading-relaxed text-blanco-frio/70">
           Fotografías provisionales de Pexels (Antoni Shkraba, Nataliya
           Vaitkevich y Angela Roma), a cambiar por trabajos reales de Darianna.
+        </p>
+        {/* Enlaces legales del pie: privacidad y términos de reserva. */}
+        <p className="mt-6 flex gap-6 text-sm text-blanco-frio/75">
+          <Link
+            href="/privacidad"
+            className="underline-offset-4 hover:text-morado-claro hover:underline"
+          >
+            Privacidad
+          </Link>
+          <Link
+            href="/terminos"
+            className="underline-offset-4 hover:text-morado-claro hover:underline"
+          >
+            Términos de reserva
+          </Link>
         </p>
       </footer>
 
