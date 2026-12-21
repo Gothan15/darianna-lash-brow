@@ -26,8 +26,9 @@ Pareja base más un acento con un solo papel. En Darianna:
   ambiente. Nada de gris sucio ni degradado morado-azul de plantilla.
 - Tercer color de acento (receta de Sergio Rovira): solo tras probarlo en
   comparativa y con papel claro, botón, precio o detalle. La pareja que
-  funciona no se rehace por moda. Candidatos probados en capturas, sin
-  adoptar todavía.
+  funciona no se rehace por moda. En Darianna el mandarina quedó rechazado
+  por Gothan el 2026-12-21: la paleta se ciñe al morado con blanco frío y
+  neutros de su familia, sin tercer color saturado compitiendo con reservar.
 - Contraste medido, no a ojo: texto principal 7:1 o más.
 
 Al cambiar de cliente cambia el color de marca y se retiñen los neutros
