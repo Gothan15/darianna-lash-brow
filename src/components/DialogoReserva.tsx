@@ -13,6 +13,7 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { enlaceWhatsApp, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
@@ -111,9 +112,7 @@ export default function DialogoReserva() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="reserva-contacto">Número de contacto</Label>
-              <Input id="reserva-contacto" required value={contacto} type="tel" autoComplete="tel"
-                placeholder="+53 63287239" onChange={(e) => setContacto(e.target.value)}
-                className="h-12 rounded-xl bg-white text-base" />
+              <PhoneInput id="reserva-contacto" value={contacto} onChange={setContacto} />
             </div>
             <fieldset>
               <legend className="flex items-center gap-2 text-sm font-medium">
