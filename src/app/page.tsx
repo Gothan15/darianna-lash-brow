@@ -40,12 +40,6 @@ function FilaServicio({ servicio }: { servicio: Servicio }) {
           ≈ {cupVisible(servicio.cupReferencia)}
         </span>
       </p>
-      <BotonReserva
-        tratamiento={servicio.nombre}
-        className="col-span-2 cursor-pointer text-left font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro sm:col-span-1 sm:self-center"
-      >
-        Reservar
-      </BotonReserva>
     </li>
   );
 }
@@ -181,7 +175,7 @@ export default function Pagina() {
                 rel="noopener noreferrer"
                 className="boton-luz mt-14 inline-block px-7 py-4 font-semibold text-white"
               >
-                Escribir al {negocio.whatsappVisible}
+                Preguntar por WhatsApp al {negocio.whatsappVisible}
               </a>
             </div>
             <div className="relative min-h-80 md:col-span-5">
@@ -308,14 +302,9 @@ export default function Pagina() {
 
       {/* Botón fijo solo en móvil: la reserva siempre a un toque,
           sin tapar el pie gracias al hueco que deja globals.css. */}
-      <a
-        href={enlaceWhatsApp()}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed inset-x-0 bottom-0 z-10 bg-morado px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center text-[15px] font-semibold whitespace-nowrap text-white md:hidden"
-      >
-        Reservar por WhatsApp: {negocio.whatsappVisible}
-      </a>
+      <BotonReserva className="boton-luz fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 cursor-pointer py-4 text-center text-[15px] font-semibold text-white md:hidden">
+        Reservar tu hora
+      </BotonReserva>
     </>
   );
 }

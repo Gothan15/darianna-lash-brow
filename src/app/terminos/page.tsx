@@ -10,7 +10,7 @@ import { negocio } from "@/data/negocio";
 export const metadata: Metadata = {
   title: "Términos de reserva · Darianna Lash & Brow",
   description:
-    "Cómo se reserva en Darianna Lash & Brow: cita previa por WhatsApp, seña de la mitad y pago en CUP al cambio del día.",
+    "Cómo se reserva en Darianna Lash & Brow: apartas tu turno en la página, se confirma con la seña de la mitad y se paga en CUP al cambio del día.",
 };
 
 export default function Terminos() {
@@ -24,9 +24,11 @@ export default function Terminos() {
 
       <h2>Cómo se aparta la cita</h2>
       <p>
-        La cita se pide por WhatsApp, al {negocio.whatsappVisible}, y queda
-        apartada cuando se paga una seña de la mitad del precio del servicio.
-        La otra mitad se paga el día de la cita.
+        El turno se aparta en esta página eligiendo tratamiento, día y
+        hora libre, o pidiéndolo por WhatsApp al {negocio.whatsappVisible}.
+        Queda confirmado cuando Darianna te lo confirma y se paga una seña
+        de la mitad del precio del servicio. La otra mitad se paga el día
+        de la cita.
       </p>
 
       <h2>Precios y pago</h2>
@@ -40,9 +42,7 @@ export default function Terminos() {
       <p>
         Si necesitas cambiar o cancelar tu cita, avísalo por WhatsApp lo
         antes que puedas. Qué pasa con la seña en cada caso se acuerda
-        directamente por WhatsApp al momento de reservar; antes de publicar
-        esta página, Darianna confirmará esa política y quedará escrita aquí
-        con plazos concretos.
+        directamente por WhatsApp al momento de reservar.
       </p>
 
       <h2>El día de la cita</h2>

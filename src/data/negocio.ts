@@ -7,7 +7,7 @@ export const negocio = {
   // Número de WhatsApp con código de país (Cuba, +53), sin espacios ni signos:
   // es el formato que pide wa.me. El visible se guarda aparte para mostrarlo bonito.
   whatsappInternacional: "5363287239",
-  whatsappVisible: "63 28 72 39",
+  whatsappVisible: "+53 63287239",
   direccion: "Compromiso 154 altos, entre Reforma y Guasabacoa",
   zona: "Luyanó, Diez de Octubre, La Habana",
   horario: "Lunes a sábado, 9:00 a. m. a 5:00 p. m.",
@@ -52,6 +52,17 @@ export function enlaceWhatsApp(servicio?: string): string {
   const texto = servicio
     ? `Hola Darianna, quiero reservar ${servicio}. ¿Qué días tienes disponibles?`
     : "Hola Darianna, quiero reservar una cita. ¿Qué días tienes disponibles?";
+  return `https://wa.me/${negocio.whatsappInternacional}?text=${encodeURIComponent(texto)}`;
+}
+
+// Aviso tras apartar en la página: lleva nombre, tratamiento, día y hora,
+// para que Darianna lo vea al momento en su WhatsApp sin abrir el panel.
+export function enlaceWhatsAppReserva(
+  nombre: string, tratamiento: string, fecha: string, hora: string,
+): string {
+  const texto =
+    `Hola Darianna, soy ${nombre}. Aparté en tu página ${tratamiento} ` +
+    `el ${fecha} a las ${hora}. ¿Me confirmas y me dices cómo enviar la seña?`;
   return `https://wa.me/${negocio.whatsappInternacional}?text=${encodeURIComponent(texto)}`;
 }
 

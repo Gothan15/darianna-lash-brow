@@ -25,6 +25,11 @@ export async function PATCH(req: Request) {
   const reserva = reservas.find((r) => r.id === id);
   if (!reserva) return NextResponse.json({ error: "Reserva no encontrada." }, { status: 404 });
   reserva.estado = estado;
-  await guardarReservas(reservas);
+  try {
+    await guardarReservas(reservas);
+  } catch {
+    return NextResponse.json(
+      { error: "Ese turno ya lo ocupa otra reserva activa." }, { status: 409 });
+  }
   return NextResponse.json({ ok: true });
 }

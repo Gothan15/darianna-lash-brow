@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Archivo, Bodoni_Moda } from "next/font/google";
 import "./globals.css";
 import DialogoReserva from "@/components/DialogoReserva";
+import { cn } from "@/lib/utils";
+
+
 
 // Bodoni Moda en titulares: es la tipografía de la identidad elegida.
 // Archivo en el texto corrido, legible en precios y pasos sin robar protagonismo.

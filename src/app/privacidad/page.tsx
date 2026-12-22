@@ -1,6 +1,6 @@
-// Borrador de privacidad adaptado al negocio real: página informativa sin
-// rastreo y reserva por WhatsApp. No es asesoría legal; Darianna debe
-// revisarlo antes de publicar.
+// Borrador de privacidad adaptado al negocio real: sin rastreo y con
+// diálogo de reserva que guarda nombre y contacto. No es asesoría legal;
+// Darianna debe revisarlo.
 
 import type { Metadata } from "next";
 import PaginaLegal from "@/components/PaginaLegal";
@@ -9,26 +9,29 @@ import { negocio } from "@/data/negocio";
 export const metadata: Metadata = {
   title: "Privacidad · Darianna Lash & Brow",
   description:
-    "Qué datos se usan al reservar en Darianna Lash & Brow: solo los que compartes por WhatsApp. La página no usa rastreo ni cookies.",
+    "Qué datos se usan al reservar en Darianna Lash & Brow: tu nombre, contacto, tratamiento, día y hora. La página no usa rastreo ni cookies.",
 };
 
 export default function Privacidad() {
   return (
     <PaginaLegal titulo="Privacidad">
       <p>
-        Esta página es informativa: muestra los servicios, precios y horario
-        de {negocio.nombre}. No tiene formularios, no pide cuentas y no usa
-        cookies ni herramientas de rastreo o analítica. Por eso no verás
-        ningún aviso de cookies.
+        Esta página muestra los servicios, precios y horario de{" "}
+        {negocio.nombre} y permite apartar un turno. No pide cuentas y no
+        usa cookies ni herramientas de rastreo o analítica. Por eso no
+        verás ningún aviso de cookies.
       </p>
 
       <h2>Datos que compartes al reservar</h2>
       <p>
-        La reserva se hace por WhatsApp, al {negocio.whatsappVisible}. Los
-        datos que compartas en esa conversación (tu nombre, el servicio que
-        quieres y el día que prefieres) se usan solo para acordar y atender
-        tu cita. Esa conversación queda en WhatsApp, bajo las condiciones de
-        esa plataforma, y no se vende ni se cede a terceros.
+        Al apartar un turno en esta página se guardan tu nombre, tu número
+        de contacto, el tratamiento, el día y la hora, para que Darianna
+        pueda confirmar tu cita y organizar su agenda. Solo ella los ve, en
+        su panel privado con clave; la página pública muestra únicamente
+        qué horas están ocupadas, sin nombres ni números. Esos datos no se
+        venden ni se ceden a terceros. Si además le escribes por WhatsApp
+        al {negocio.whatsappVisible}, esa conversación queda en WhatsApp,
+        bajo las condiciones de esa plataforma.
       </p>
 
       <h2>Fotos de clientas</h2>

@@ -107,14 +107,6 @@ export default function Portada() {
               <p className="hidden text-sm text-blanco-frio/70 lg:block">
                 {negocio.horarioCorto}
               </p>
-              <a
-                href={enlaceWhatsApp()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-morado-claro underline decoration-2 underline-offset-6 hover:text-white"
-              >
-                Reservar
-              </a>
             </div>
           </header>
 
@@ -165,14 +157,9 @@ export default function Portada() {
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <a
-                href={enlaceWhatsApp()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="boton-luz px-7 py-4 font-semibold text-white"
-              >
-                Reservar por WhatsApp
-              </a>
+              <BotonReserva className="boton-luz cursor-pointer px-7 py-4 font-semibold text-white">
+                Reservar tu hora
+              </BotonReserva>
               <a
                 href="#servicios"
                 className="font-medium underline decoration-morado-claro decoration-2 underline-offset-6 hover:text-morado-claro"

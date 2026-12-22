@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import {
-  HORAS, guardarReservas, horasOcupadas, leerReservas, validarTurno,
+  HORAS, ahoraHabana, crearReserva, horasOcupadas, leerReservas, validarTurno,
 } from "@/lib/reservas";
+import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
+
+const TRATAMIENTOS = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nombre);
 
 // Disponibilidad pública de un día: solo horas, ningún dato de clientas.
 export async function GET(req: Request) {
@@ -20,17 +23,24 @@ export async function POST(req: Request) {
   if (nombre.length < 2) return NextResponse.json({ error: "Escribe tu nombre." }, { status: 400 });
   if (contacto.replace(/\D/g, "").length < 8)
     return NextResponse.json({ error: "Escribe un número de contacto válido." }, { status: 400 });
-  if (!tratamiento) return NextResponse.json({ error: "Elige el tratamiento." }, { status: 400 });
+  if (!TRATAMIENTOS.includes(tratamiento))
+    return NextResponse.json({ error: "Elige el tratamiento." }, { status: 400 });
   const problema = validarTurno(fecha, hora);
   if (problema) return NextResponse.json({ error: problema }, { status: 400 });
-  if ((await horasOcupadas(fecha)).includes(hora))
-    return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });
-  const reservas = await leerReservas();
+  // Freno a apartados en masa: un mismo número no bloquea la agenda entera.
+  const digitos = contacto.replace(/\D/g, "");
+  const activas = (await leerReservas()).filter((r) =>
+    r.estado !== "cancelada" && r.fecha >= ahoraHabana().fecha &&
+    r.contacto.replace(/\D/g, "") === digitos);
+  if (activas.length >= 2)
+    return NextResponse.json(
+      { error: "Ya tienes dos turnos apartados. Confírmalos por WhatsApp antes de apartar otro." },
+      { status: 409 });
   const reserva = {
     id: crypto.randomUUID(), nombre, contacto, tratamiento, fecha, hora,
     estado: "pendiente" as const, creada: new Date().toISOString(),
   };
-  reservas.push(reserva);
-  await guardarReservas(reservas);
+  if (!(await crearReserva(reserva)))
+    return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });
   return NextResponse.json({ ok: true, reserva: { fecha, hora, tratamiento } });
 }

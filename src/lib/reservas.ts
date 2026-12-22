@@ -36,6 +36,13 @@ async function asegurarTabla() {
     id TEXT PRIMARY KEY, nombre TEXT NOT NULL, contacto TEXT NOT NULL,
     tratamiento TEXT NOT NULL, fecha TEXT NOT NULL, hora TEXT NOT NULL,
     estado TEXT NOT NULL DEFAULT 'pendiente', creada TEXT NOT NULL)`;
+  // Un turno activo por día y hora, garantizado por la base: dos clientas
+  // a la vez no pueden apartar el mismo turno aunque lleguen juntas. Si ya
+  // hubiera duplicados viejos, el índice no se crea y la página sigue viva.
+  try {
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS reservas_turno_activo
+      ON reservas (fecha, hora) WHERE estado <> 'cancelada'`;
+  } catch { /* duplicados previos: se resuelven en el panel */ }
   tablaLista = true;
 }
 
@@ -50,6 +57,29 @@ export async function leerReservas(): Promise<Reserva[]> {
   } catch {
     return [];
   }
+}
+
+// Crea una reserva de una vez. Devuelve false si el turno ya estaba
+// ocupado, también cuando dos peticiones llegan al mismo tiempo.
+export async function crearReserva(reserva: Reserva): Promise<boolean> {
+  if (sql) {
+    await asegurarTabla();
+    try {
+      await sql`INSERT INTO reservas (id, nombre, contacto, tratamiento, fecha, hora, estado, creada)
+        VALUES (${reserva.id}, ${reserva.nombre}, ${reserva.contacto}, ${reserva.tratamiento},
+          ${reserva.fecha}, ${reserva.hora}, ${reserva.estado}, ${reserva.creada})`;
+      return true;
+    } catch (e) {
+      if (/duplicate|unique/i.test(String(e))) return false;
+      throw e;
+    }
+  }
+  const reservas = await leerReservas();
+  if (reservas.some((r) => r.fecha === reserva.fecha && r.hora === reserva.hora && r.estado !== "cancelada"))
+    return false;
+  reservas.push(reserva);
+  await guardarReservas(reservas);
+  return true;
 }
 
 export async function guardarReservas(reservas: Reserva[]) {
@@ -93,6 +123,10 @@ export function validarTurno(fecha: string, hora: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return "Elige una fecha.";
   if (!HORAS.includes(hora)) return "Elige una hora de la lista.";
   if (fecha < hoy.fecha) return "Esa fecha ya pasó.";
+  const limite = new Date(`${hoy.fecha}T12:00:00Z`);
+  limite.setUTCDate(limite.getUTCDate() + 60);
+  if (fecha > limite.toISOString().slice(0, 10))
+    return "Solo se aparta con hasta 60 días de adelanto.";
   if (esDomingo(fecha)) return "Los domingos no se atiende.";
   if (fecha === hoy.fecha && Number(hora.slice(0, 2)) <= hoy.hora)
     return "Esa hora ya pasó hoy.";

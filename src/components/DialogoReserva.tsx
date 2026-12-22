@@ -1,16 +1,28 @@
 "use client";
 
-// Diálogo de reserva: nombre, contacto, tratamiento, fecha y horas libres
-// de ese día en tiempo real. Al enviar queda pendiente de que Darianna la
-// confirme y aparte con la seña; el turno ya sale ocupado para las demás.
+// Diálogo de reserva con componentes de shadcn/ui (Dialog, Calendar,
+// Input, Label, Select, Button) e iconos de lucide-react, como manda
+// la regla de Gothan: componentes hechos por humanos, no inventados.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { es } from "date-fns/locale";
+import { CalendarClock, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { enlaceWhatsApp, serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
 const tratamientos = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nombre);
 
-function hoyHabana() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(new Date());
+function aFecha(dia: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(dia);
 }
 
 export function abrirReserva(tratamiento?: string) {
@@ -18,20 +30,21 @@ export function abrirReserva(tratamiento?: string) {
 }
 
 export default function DialogoReserva() {
-  const dialogo = useRef<HTMLDialogElement>(null);
+  const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
   const [contacto, setContacto] = useState("");
   const [tratamiento, setTratamiento] = useState(tratamientos[0]);
-  const [fecha, setFecha] = useState(hoyHabana());
+  const [dia, setDia] = useState<Date>(new Date());
   const [hora, setHora] = useState("");
   const [horas, setHoras] = useState<string[]>([]);
   const [ocupadas, setOcupadas] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [listo, setListo] = useState(false);
+  const fecha = aFecha(dia);
 
-  const cargarHoras = useCallback(async (dia: string) => {
-    const r = await fetch(`/api/reservas?fecha=${dia}`, { cache: "no-store" });
+  const cargarHoras = useCallback(async (f: string) => {
+    const r = await fetch(`/api/reservas?fecha=${f}`, { cache: "no-store" });
     const datos = await r.json();
     setHoras(datos.horas ?? []);
     setOcupadas(datos.ocupadas ?? []);
@@ -43,12 +56,12 @@ export default function DialogoReserva() {
       const elegido = (e as CustomEvent<string>).detail;
       if (elegido && tratamientos.includes(elegido)) setTratamiento(elegido);
       setListo(false); setError("");
-      cargarHoras(fecha);
-      dialogo.current?.showModal();
+      cargarHoras(aFecha(dia));
+      setAbierto(true);
     };
     window.addEventListener("abrir-reserva", abrir);
     return () => window.removeEventListener("abrir-reserva", abrir);
-  }, [cargarHoras, fecha]);
+  }, [cargarHoras, dia]);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -63,82 +76,85 @@ export default function DialogoReserva() {
     setListo(true);
   }
 
-  const domingo = Boolean(fecha) && new Date(`${fecha}T12:00:00Z`).getUTCDay() === 0;
-
   return (
-    <dialog ref={dialogo} aria-labelledby="titulo-reserva"
-      className="m-auto w-[min(30rem,calc(100vw-2rem))] bg-blanco-frio p-0 text-tinta backdrop:bg-tinta/60">
-      <div className="max-h-[90svh] overflow-y-auto p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="titulo-reserva" className="font-titular text-3xl font-semibold">Reservar tu hora</h2>
-          <button type="button" onClick={() => dialogo.current?.close()}
-            aria-label="Cerrar" className="text-2xl leading-none text-gris-texto hover:text-tinta">×</button>
-        </div>
+    <Dialog open={abierto} onOpenChange={setAbierto}>
+      <DialogContent className="max-h-[92svh] overflow-y-auto rounded-3xl bg-blanco-frio text-tinta sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-titular text-3xl font-semibold">Reservar tu hora</DialogTitle>
+          <DialogDescription className="text-gris-texto">
+            Elige día y hora libre. La cita se confirma con la seña de la mitad.
+          </DialogDescription>
+        </DialogHeader>
 
         {listo ? (
-          <div className="mt-6">
+          <div>
             <p className="leading-relaxed">
               Tu turno quedó apartado: <strong>{tratamiento}</strong>, el {fecha} a las {hora}.
-              Darianna te confirma por tu número y te dice cómo enviar la seña de la mitad.
+              Darianna te confirma por tu número y te dice cómo enviar la seña.
             </p>
-            <a href={enlaceWhatsApp(tratamiento.toLowerCase())} target="_blank" rel="noopener noreferrer"
-              className="boton-luz mt-6 inline-block px-6 py-3 font-semibold text-white">
-              Avisarle también por WhatsApp
-            </a>
+            <Button asChild className="boton-luz mt-6 h-auto rounded-full px-6 py-3 text-white">
+              <a href={enlaceWhatsApp(tratamiento.toLowerCase())} target="_blank" rel="noopener noreferrer">
+                <MessageCircle /> Avisarle también por WhatsApp
+              </a>
+            </Button>
           </div>
         ) : (
-          <form onSubmit={enviar} className="mt-6 grid gap-5">
-            <label className="grid gap-1 text-sm font-medium">Tu nombre
-              <input required value={nombre} onChange={(e) => setNombre(e.target.value)}
-                autoComplete="name" className="border border-linea bg-white px-3 py-3 text-base" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium">Número de contacto
-              <input required value={contacto} onChange={(e) => setContacto(e.target.value)}
-                type="tel" autoComplete="tel" placeholder="63 28 72 39"
-                className="border border-linea bg-white px-3 py-3 text-base" />
-            </label>
-            <label className="grid gap-1 text-sm font-medium">Tratamiento
-              <select value={tratamiento} onChange={(e) => setTratamiento(e.target.value)}
-                className="border border-linea bg-white px-3 py-3 text-base">
-                {tratamientos.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </label>
-            <label className="grid gap-1 text-sm font-medium">Día
-              <input required type="date" min={hoyHabana()} value={fecha}
-                onChange={(e) => { setFecha(e.target.value); cargarHoras(e.target.value); }}
-                className="border border-linea bg-white px-3 py-3 text-base" />
-            </label>
+          <form onSubmit={enviar} className="grid gap-5">
+            <div className="grid gap-2">
+              <Label htmlFor="reserva-nombre">Tu nombre</Label>
+              <Input id="reserva-nombre" required value={nombre} autoComplete="name"
+                onChange={(e) => setNombre(e.target.value)} className="h-12 rounded-xl bg-white text-base" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="reserva-contacto">Número de contacto</Label>
+              <Input id="reserva-contacto" required value={contacto} type="tel" autoComplete="tel"
+                placeholder="+53 63287239" onChange={(e) => setContacto(e.target.value)}
+                className="h-12 rounded-xl bg-white text-base" />
+            </div>
+            <div className="grid gap-2">
+              <Label>Tratamiento</Label>
+              <Select value={tratamiento} onValueChange={setTratamiento}>
+                <SelectTrigger className="h-12 w-full rounded-xl bg-white text-base">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {tratamientos.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label>Día</Label>
+              <Calendar mode="single" locale={es} selected={dia} required
+                onSelect={(d) => { if (d) { setDia(d); cargarHoras(aFecha(d)); } }}
+                disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0)) || d.getDay() === 0}
+                className="w-full rounded-2xl border border-linea bg-white [--cell-size:2.6rem]" />
+            </div>
             <fieldset>
-              <legend className="text-sm font-medium">Hora libre ese día</legend>
-              {domingo ? (
-                <p className="mt-2 text-sm text-gris-texto">Los domingos no se atiende. Elige otro día.</p>
-              ) : (
-                <div className="mt-2 grid grid-cols-4 gap-2">
-                  {horas.map((h) => {
-                    const ocupada = ocupadas.includes(h);
-                    return (
-                      <button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
-                        aria-pressed={hora === h}
-                        className={`py-3 font-medium tabular-nums ${ocupada
-                          ? "cursor-not-allowed bg-linea/50 text-gris-texto line-through"
-                          : hora === h ? "bg-morado text-white" : "border border-linea bg-white hover:border-morado"}`}>
-                        {h}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+              <legend className="flex items-center gap-2 text-sm font-medium">
+                <CalendarClock className="size-4" /> Hora libre ese día
+              </legend>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {horas.map((h) => {
+                  const ocupada = ocupadas.includes(h);
+                  return (
+                    <Button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
+                      variant={hora === h ? "default" : "outline"}
+                      className={`h-11 rounded-full tabular-nums ${ocupada ? "line-through opacity-50" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : "bg-white"}`}>
+                      {h}
+                    </Button>
+                  );
+                })}
+              </div>
               <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las tachadas ya están ocupadas.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
-            <button type="submit" disabled={enviando || !hora || domingo}
-              className="boton-luz px-6 py-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            <Button type="submit" disabled={enviando || !hora}
+              className="boton-luz h-auto rounded-full px-6 py-4 text-base font-semibold text-white">
               {enviando ? "Apartando tu turno…" : "Apartar este turno"}
-            </button>
-            <p className="text-sm text-gris-texto">La cita se confirma con la seña de la mitad del servicio.</p>
+            </Button>
           </form>
         )}
-      </div>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }

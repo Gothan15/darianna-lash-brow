@@ -116,7 +116,7 @@ export default function Acordeon() {
                   </p>
                   <BotonReserva
                     tratamiento={panel.nombre}
-                    className="relative z-10 mt-4 inline-block cursor-pointer bg-morado px-6 py-3 font-semibold text-white transition-colors hover:bg-morado-oscuro"
+                    className="boton-luz relative z-10 mt-4 inline-block cursor-pointer px-6 py-3 font-semibold text-white"
                   >
                     Reservar este servicio
                   </BotonReserva>
