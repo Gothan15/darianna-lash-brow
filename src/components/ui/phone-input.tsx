@@ -21,6 +21,7 @@ export function PhoneInput({
     <PhoneInputBase
       id={id}
       international
+      countryCallingCodeEditable={false}
       defaultCountry="CU"
       value={value || undefined}
       onChange={(v) => onChange(v ?? "")}
