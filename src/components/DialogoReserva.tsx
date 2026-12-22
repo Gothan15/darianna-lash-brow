@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { enlaceWhatsApp, serviciosCejas, serviciosPestanas } from "@/data/negocio";
+import { enlaceWhatsApp, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
 const servicios = [...serviciosPestanas, ...serviciosCejas];
 const tratamientos = servicios.map((s) => s.nombre);
@@ -140,7 +140,7 @@ export default function DialogoReserva() {
                   <Clock3 className="size-4" />
                   {elegidos.length} {elegidos.length === 1 ? "hora" : "horas seguidas"} · total{" "}
                   {servicios.filter((x) => elegidos.includes(x.nombre))
-                    .reduce((suma, x) => suma + x.precioUsd, 0)} USD
+                    .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100)} USD
                 </p>
               )}
             </fieldset>
@@ -170,10 +170,20 @@ export default function DialogoReserva() {
                   );
                 })}
               </div>
+              {elegidos.length > 8 && (
+                <p role="alert" className="mt-3 rounded-[10px] bg-red-50 px-3 py-2 text-sm font-medium text-red-900">
+                  Marcaste {elegidos.length} tratamientos: son {elegidos.length} horas seguidas y el día solo tiene 8. Quita alguno o repártelos en dos visitas.
+                </p>
+              )}
+              {elegidos.length > 0 && elegidos.length <= 8 && horas.length > 0 && horas.every((h) => ocupadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x))) && (
+                <p role="alert" className="mt-3 rounded-[10px] bg-red-50 px-3 py-2 text-sm font-medium text-red-900">
+                  Ese día no quedan {elegidos.length} {elegidos.length === 1 ? "hora libre" : "horas libres seguidas"}. Prueba otro día.
+                </p>
+              )}
               <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las horas <span className="font-medium text-red-900 line-through">tachadas en rojo</span> ya están reservadas.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
-            <Button type="submit" disabled={enviando || !hora || elegidos.length === 0}
+            <Button type="submit" disabled={enviando || !hora || elegidos.length === 0 || elegidos.length > 8}
               className="boton-luz h-auto rounded-[10px] px-6 py-4 text-base font-semibold text-white">
               {enviando ? "Apartando tu turno…" : "Apartar este turno"}
             </Button>
