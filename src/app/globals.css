@@ -154,6 +154,7 @@ summary:focus-visible {
 @media (max-width: 767px) {
   body {
     padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    background: var(--color-tinta);
   }
 }
 
@@ -327,3 +328,6 @@ h3 {
 /* Diálogo sin barra de scroll visible: se desplaza igual, sin la raya. */
 .sin-barra { scrollbar-width: none; }
 .sin-barra::-webkit-scrollbar { display: none; }
+
+/* Barra fija de reserva: de lado a lado, esquinas rectas, sin flotar. */
+.barra-reserva { border-radius: 0 !important; }
