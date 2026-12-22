@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, leerCierre, leerReservas, validarTurno,
+  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, guardarToken, leerCierre, leerReservas, nuevoToken, validarTurno,
 } from "@/lib/reservas";
 import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
@@ -63,5 +63,7 @@ export async function POST(req: Request) {
   };
   if (!(await crearReserva(reserva)))
     return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });
-  return NextResponse.json({ ok: true, reserva: { fecha, hora, tratamiento } });
+  const { token, hash } = nuevoToken();
+  await guardarToken(reserva.id, hash);
+  return NextResponse.json({ ok: true, token, reserva: { fecha, hora, tratamiento } });
 }

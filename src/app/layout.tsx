@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Bodoni_Moda } from "next/font/google";
 import "./globals.css";
 import DialogoReserva from "@/components/DialogoReserva";
+import TuCita from "@/components/TuCita";
 import { cn } from "@/lib/utils";
 
 
@@ -61,7 +62,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className={`${bodoni.variable} ${archivo.variable}`}>
-      <body className="antialiased">{children}<DialogoReserva />
+      <body className="antialiased"><TuCita />{children}<DialogoReserva />
       </body>
     </html>
   );

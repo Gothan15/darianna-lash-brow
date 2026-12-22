@@ -161,6 +161,11 @@ export default function Panel() {
                       <Button variant="outline" onClick={() => cambiar(r.id, "cancelada")} disabled={cambiando === r.id} className="flex-1 border-red-300 font-medium text-red-800 hover:bg-red-50">
                         <X aria-hidden="true" /> Cancelar turno
                       </Button>
+                      <Button asChild variant="ghost" className="flex-1 font-medium text-morado hover:bg-morado/5 hover:text-morado-oscuro">
+                        <a href={`https://wa.me/${r.contacto.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${r.nombre}, soy Darianna. Tu cita del ${fechaLegible(r.fecha)} a las ${horaLegible(r.hora)} quedó cancelada. Escríbeme y apartamos otra hora que te convenga.`)}`} target="_blank" rel="noopener noreferrer">
+                          Avisar por WhatsApp
+                        </a>
+                      </Button>
                     </div>
                   </>)}
                 </CardContent>
