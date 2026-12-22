@@ -61,7 +61,6 @@ export default function DialogoReserva() {
   const [error, setError] = useState("");
   const [tasa, setTasa] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [listo, setListo] = useState(false);
   const fecha = aFecha(dia);
 
   const cargarHoras = useCallback(async (f: string) => {
@@ -82,7 +81,7 @@ export default function DialogoReserva() {
     const abrir = (e: Event) => {
       const elegido = (e as CustomEvent<string>).detail;
       if (elegido && tratamientos.includes(elegido)) setElegidos([elegido]);
-      setListo(false); setError("");
+      setError("");
       cargarHoras(aFecha(dia));
       setAbierto(true);
     };
@@ -100,8 +99,7 @@ export default function DialogoReserva() {
     const datos = await r.json().catch(() => ({}));
     setEnviando(false);
     if (!r.ok) { setError(datos.error ?? "No se pudo reservar. Inténtalo otra vez."); cargarHoras(fecha); return; }
-    
-    setListo(true);
+    window.location.href = enlaceWhatsAppReserva(nombre, elegidos, fecha, hora);
   }
 
   return (
@@ -114,19 +112,6 @@ export default function DialogoReserva() {
           </DialogDescription>
         </DialogHeader>
 
-        {listo ? (
-          <div>
-            <p className="leading-relaxed">
-              Tu hora quedó apartada: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, {fechaHoraLegible(fecha, hora)}.
-              Para que la reserva quede establecida tienes que escribirle ahora por WhatsApp: por ahí te confirma y te dice cómo enviar la seña de la mitad. Sin ese mensaje, la hora no queda guardada.
-            </p>
-            <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
-              <a href={enlaceWhatsAppReserva(nombre, elegidos, fecha, hora)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle /> Escribirle por WhatsApp ahora
-              </a>
-            </Button>
-          </div>
-        ) : (
           <form onSubmit={enviar} className="grid gap-5">
             <div className="grid gap-2">
               <Label htmlFor="reserva-nombre">Tu nombre</Label>
@@ -239,7 +224,6 @@ export default function DialogoReserva() {
               {enviando ? "Apartando tu turno…" : <><MessageCircle /> Reservar por WhatsApp</>}
             </Button>
           </form>
-        )}
       </DialogContent>
     </Dialog>
   );
