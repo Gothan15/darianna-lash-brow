@@ -6,6 +6,14 @@ import PhoneInputBase from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { cn } from "@/lib/utils";
 
+// Sin espacios dentro del número: solo el del prefijo (+53 52798383).
+function CampoTelefono(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  const valor = typeof props.value === "string"
+    ? props.value.replace(/^(\+\d+)\s(.*)$/, (_m, prefijo, resto) => `${prefijo} ${resto.replace(/\s/g, "")}`)
+    : props.value;
+  return <input {...props} value={valor} />;
+}
+
 export function PhoneInput({
   value,
   onChange,
@@ -22,6 +30,7 @@ export function PhoneInput({
       id={id}
       international
       countryCallingCodeEditable={false}
+      inputComponent={CampoTelefono}
       defaultCountry="CU"
       value={value || undefined}
       onChange={(v) => onChange(v ?? "")}
