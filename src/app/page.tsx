@@ -11,6 +11,7 @@ import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
 import FotoRevelada from "@/components/FotoRevelada";
 import BotonReserva from "@/components/BotonReserva";
+import { Button } from "@/components/ui/button";
 import { tasaUsdHoy, type TasaDia } from "@/lib/tasa";
 import {
   cupVisible,
@@ -178,14 +179,11 @@ export default async function Pagina() {
                   </li>
                 ))}
               </ol>
-              <a
-                href={enlaceWhatsApp()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="boton-luz mt-14 inline-block px-7 py-4 font-semibold text-white"
-              >
-                Preguntar por WhatsApp al {negocio.whatsappVisible}
-              </a>
+              <Button asChild variant="outline" className="mt-14 h-auto rounded-[10px] border-morado/40 bg-transparent px-7 py-4 font-semibold text-morado hover:bg-morado/5 hover:text-morado-oscuro">
+                <a href={enlaceWhatsApp()} target="_blank" rel="noopener noreferrer">
+                  Preguntar por WhatsApp al {negocio.whatsappVisible}
+                </a>
+              </Button>
             </div>
             <div className="relative min-h-80 md:col-span-5">
               <FotoRevelada
@@ -240,14 +238,7 @@ export default async function Pagina() {
                 </dd>
               </div>
             </dl>
-            <a
-              href="https://maps.app.goo.gl/4PWK2UGEVY4w3DyHA"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-8 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
-            >
-              Cómo llegar en Google Maps
-            </a>
+            <Button asChild variant="ghost" className="mt-6 h-auto self-start rounded-[10px] px-4 py-2 font-semibold text-morado hover:bg-morado/5 hover:text-morado-oscuro"><a href="https://maps.app.goo.gl/4PWK2UGEVY4w3DyHA" target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps</a></Button>
           </div>
         </section>
 
