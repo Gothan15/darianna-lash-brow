@@ -101,7 +101,8 @@ const preguntas = [
   },
   {
     pregunta: "¿Cuánto dura cada servicio?",
-    respuesta: "Una hora, cualquiera de los de la lista.",
+    respuesta:
+      "El tiempo depende del tratamiento. La agenda aparta una hora por cada uno, y si el tuyo necesita más, la lashista reserva más de una hora para ti, para darte el mejor servicio posible sin apuro.",
   },
   {
     pregunta: "¿Por qué la seña?",
@@ -111,12 +112,12 @@ const preguntas = [
   {
     pregunta: "¿Cómo se paga?",
     respuesta:
-      "En CUP, al cambio del día. Los precios en CUP de esta página son la referencia del 20 de diciembre de 2026.",
+      "En CUP a la tasa del día de elTOQUE, que es la que ves junto a cada precio, o en USD si lo prefieres.",
   },
   {
     pregunta: "¿El retoque siempre cuesta 2 USD?",
     respuesta:
-      "Depende del estado en que lleguen las pestañas; Darianna te lo confirma al escribirle.",
+      "Depende del estado en que lleguen las pestañas; la lashista te lo confirma al escribirle.",
   },
 ];
 
@@ -248,7 +249,7 @@ export default async function Pagina() {
               </h2>
               <p className="mt-4 max-w-md leading-relaxed text-gris-texto">
                 Lo que preguntan las clientas antes de apartar su hora. Si
-                falta algo, escríbele a Darianna por WhatsApp al{" "}
+                falta algo, escríbele a la lashista por WhatsApp al{" "}
                 {negocio.whatsappVisible}.
               </p>
             </div>
