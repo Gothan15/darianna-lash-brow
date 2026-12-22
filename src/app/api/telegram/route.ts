@@ -81,7 +81,7 @@ export async function POST(req: Request) {
     if (partes[1] === "lista" || !partes[1]) {
       const horarios = await leerHorariosEspeciales();
       await responder(horarios.length
-        ? horarios.map((h: { fecha: string; hora_fin: number }) =>
+        ? (horarios as { fecha: string; hora_fin: number }[]).map((h) =>
             `${h.fecha}: ${Number(h.hora_fin) <= 9 ? "cerrado" : `hasta las ${h.hora_fin}:00`}`).join("\n")
         : "Sin horarios especiales. Para poner uno: /horario 2026-12-25 13 o /horario 2026-12-25 cerrado");
       return NextResponse.json({ ok: true });
