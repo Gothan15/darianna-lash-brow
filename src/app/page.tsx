@@ -11,6 +11,7 @@ import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
 import FotoRevelada from "@/components/FotoRevelada";
 import BotonReserva from "@/components/BotonReserva";
+import { tasaUsdHoy, type TasaDia } from "@/lib/tasa";
 import {
   cupVisible,
   enlaceWhatsApp,
@@ -23,7 +24,7 @@ import {
 
 // Fila editorial de servicio: nombre, duración, precio y reserva en una línea
 // de lectura, separadas por filetes. Sin tarjetas: nada compite con el precio.
-function FilaServicio({ servicio }: { servicio: Servicio }) {
+function FilaServicio({ servicio, tasa }: { servicio: Servicio; tasa: TasaDia }) {
   return (
     <li className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-linea py-5 sm:grid-cols-[1fr_auto_auto] sm:gap-x-10">
       <div>
@@ -37,7 +38,7 @@ function FilaServicio({ servicio }: { servicio: Servicio }) {
           {precioVisible(servicio.precioUsd)}
         </span>
         <span className="block text-sm text-gris-texto">
-          ≈ {cupVisible(servicio.cupReferencia)}
+          ≈ {cupVisible(tasa ? Math.round(servicio.precioUsd * tasa.valor / 10) * 10 : servicio.cupReferencia)}
         </span>
       </p>
     </li>
@@ -47,9 +48,11 @@ function FilaServicio({ servicio }: { servicio: Servicio }) {
 function GrupoServicios({
   titulo,
   servicios,
+  tasa,
 }: {
   titulo: string;
   servicios: Servicio[];
+  tasa: TasaDia;
 }) {
   return (
     <div>
@@ -59,7 +62,7 @@ function GrupoServicios({
       </p>
       <ul className="mt-2 border-b border-linea">
         {servicios.map((servicio) => (
-          <FilaServicio key={servicio.nombre} servicio={servicio} />
+          <FilaServicio key={servicio.nombre} servicio={servicio} tasa={tasa} />
         ))}
       </ul>
     </div>
@@ -117,7 +120,8 @@ const preguntas = [
   },
 ];
 
-export default function Pagina() {
+export default async function Pagina() {
+  const tasa = await tasaUsdHoy();
   return (
     <>
       <main>
@@ -132,14 +136,15 @@ export default function Pagina() {
               Servicios y precios
             </h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto">
-              Precios en USD y su equivalente en CUP del 20 de diciembre de
-              2026. Se paga en CUP al cambio del día de tu cita.
+              {tasa
+                ? `Precios en USD y su equivalente en CUP a la tasa de hoy (${tasa.valor} CUP por USD, elTOQUE). Se paga en CUP o en USD.`
+                : "Precios en USD y su equivalente en CUP de referencia. Se paga en CUP al cambio del día de tu cita, o en USD."}
             </p>
           </div>
 
           <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-20">
-            <GrupoServicios titulo="Pestañas" servicios={serviciosPestanas} />
-            <GrupoServicios titulo="Cejas" servicios={serviciosCejas} />
+            <GrupoServicios titulo="Pestañas" servicios={serviciosPestanas} tasa={tasa} />
+            <GrupoServicios titulo="Cejas" servicios={serviciosCejas} tasa={tasa} />
           </div>
         </section>
 
