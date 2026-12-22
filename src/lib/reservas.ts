@@ -148,3 +148,33 @@ export function validarTurno(fecha: string, hora: string): string | null {
     return "Esa hora ya pasó hoy.";
   return null;
 }
+
+// Horario especial por día: Darianna elige desde su panel hasta qué hora
+// trabaja una fecha concreta (feriados incluidos). hora_fin 17 es lo normal,
+// 9 significa cerrado ese día. Sin fila, horario normal.
+export async function leerCierre(fecha: string): Promise<number> {
+  if (!sql) return 17;
+  await asegurarTabla();
+  await sql`CREATE TABLE IF NOT EXISTS horarios_dia (fecha TEXT PRIMARY KEY, hora_fin INT NOT NULL)`;
+  const filas = await sql`SELECT hora_fin FROM horarios_dia WHERE fecha = ${fecha}`;
+  return filas.length ? Number(filas[0].hora_fin) : 17;
+}
+
+export async function guardarCierre(fecha: string, horaFin: number) {
+  if (!sql) return;
+  await asegurarTabla();
+  await sql`CREATE TABLE IF NOT EXISTS horarios_dia (fecha TEXT PRIMARY KEY, hora_fin INT NOT NULL)`;
+  if (horaFin >= 17) {
+    await sql`DELETE FROM horarios_dia WHERE fecha = ${fecha}`;
+  } else {
+    await sql`INSERT INTO horarios_dia (fecha, hora_fin) VALUES (${fecha}, ${horaFin})
+      ON CONFLICT (fecha) DO UPDATE SET hora_fin = EXCLUDED.hora_fin`;
+  }
+}
+
+export async function leerHorariosEspeciales() {
+  if (!sql) return [];
+  await asegurarTabla();
+  await sql`CREATE TABLE IF NOT EXISTS horarios_dia (fecha TEXT PRIMARY KEY, hora_fin INT NOT NULL)`;
+  return await sql`SELECT fecha, hora_fin FROM horarios_dia WHERE fecha >= ${ahoraHabana().fecha} ORDER BY fecha`;
+}

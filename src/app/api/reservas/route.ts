@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, leerReservas, validarTurno,
+  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, leerCierre, leerReservas, validarTurno,
 } from "@/lib/reservas";
 import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
@@ -10,7 +10,7 @@ const TRATAMIENTOS = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nomb
 export async function GET(req: Request) {
   const fecha = new URL(req.url).searchParams.get("fecha") ?? "";
   const ocupadas = await horasOcupadas(fecha);
-  return NextResponse.json({ fecha, horas: HORAS, ocupadas, pasadas: horasPasadas(fecha) });
+  return NextResponse.json({ fecha, horas: HORAS, ocupadas, pasadas: horasPasadas(fecha), cierre: await leerCierre(fecha) });
 }
 
 export async function POST(req: Request) {
@@ -35,9 +35,12 @@ export async function POST(req: Request) {
   if (!tratamientos.length || tratamientos.some((t) => !TRATAMIENTOS.includes(t)))
     return NextResponse.json({ error: "Elige al menos un tratamiento." }, { status: 400 });
   const duracion = tratamientos.length;
-  if (HORAS.indexOf(hora) + duracion > HORAS.length)
+  const cierre = await leerCierre(fecha);
+  if (cierre <= 9)
+    return NextResponse.json({ error: "Ese día no se atiende. Elige otro día." }, { status: 400 });
+  if (Number(hora.slice(0, 2)) + duracion > cierre)
     return NextResponse.json(
-      { error: `Esos ${duracion} tratamientos necesitan ${duracion} horas seguidas y no caben antes de las 5:00 p. m.` },
+      { error: `Esos ${duracion} tratamientos necesitan ${duracion} horas seguidas y ese día se trabaja hasta las ${cierre > 12 ? `${cierre - 12}:00 p. m.` : `${cierre}:00 m.`}` },
       { status: 400 });
   const ocupadas = await horasOcupadas(fecha);
   const inicio = HORAS.indexOf(hora);

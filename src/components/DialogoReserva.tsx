@@ -57,6 +57,7 @@ export default function DialogoReserva() {
   const [horas, setHoras] = useState<string[]>([]);
   const [ocupadas, setOcupadas] = useState<string[]>([]);
   const [pasadas, setPasadas] = useState<string[]>([]);
+  const [cierre, setCierre] = useState(17);
   const [error, setError] = useState("");
   const [tasa, setTasa] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -69,6 +70,7 @@ export default function DialogoReserva() {
     setHoras(datos.horas ?? []);
     setOcupadas(datos.ocupadas ?? []);
     setPasadas(datos.pasadas ?? []);
+    setCierre(datos.cierre ?? 17);
     setHora("");
   }, []);
 
@@ -196,11 +198,13 @@ export default function DialogoReserva() {
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {horas.map((h) => {
                   const bloque = horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length);
-                  const motivo = ocupadas.includes(h)
+                  const motivo = Number(h.slice(0, 2)) >= cierre
+                    ? "cerrado"
+                    : ocupadas.includes(h)
                     ? "ocupada"
                     : pasadas.includes(h)
                       ? "ya pasó"
-                      : horas.indexOf(h) + elegidos.length > horas.length ||
+                      : Number(h.slice(0, 2)) + elegidos.length > cierre ||
                           bloque.some((x) => ocupadas.includes(x) || pasadas.includes(x))
                         ? "no cabe"
                         : "";
@@ -221,7 +225,7 @@ export default function DialogoReserva() {
                   Marcaste {elegidos.length} tratamientos: son {elegidos.length} horas seguidas y el día solo tiene 8. Quita alguno o repártelos en dos visitas.
                 </p>
               )}
-              {elegidos.length > 0 && elegidos.length <= 8 && horas.length > 0 && horas.every((h) => ocupadas.includes(h) || pasadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x) || pasadas.includes(x))) && (
+              {elegidos.length > 0 && elegidos.length <= 8 && horas.length > 0 && horas.every((h) => ocupadas.includes(h) || pasadas.includes(h) || Number(h.slice(0, 2)) + elegidos.length > cierre || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x) || pasadas.includes(x))) && (
                 <p role="alert" className="mt-3 rounded-[10px] bg-red-50 px-3 py-2 text-sm font-medium text-red-900">
                   Ese día no quedan {elegidos.length} {elegidos.length === 1 ? "hora libre" : "horas libres seguidas"}. Prueba otro día.
                 </p>

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Reserva = { id: string; nombre: string; contacto: string; tratamiento: string; fecha: string; hora: string; estado: string; duracion?: number };
 const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -32,6 +33,10 @@ export default function Panel() {
   const [error, setError] = useState("");
   const [entrando, setEntrando] = useState(false);
   const [cambiando, setCambiando] = useState<string | null>(null);
+  const [horarios, setHorarios] = useState<{ fecha: string; hora_fin: number }[]>([]);
+  const [diaHorario, setDiaHorario] = useState("");
+  const [cierreHorario, setCierreHorario] = useState("17");
+  const [guardandoHorario, setGuardandoHorario] = useState(false);
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault(); setError(""); setEntrando(true);
@@ -40,12 +45,20 @@ export default function Panel() {
     setEntrando(false);
     if (!r.ok) { setError(datos.error ?? "No se pudo entrar."); return; }
     setReservas(datos.reservas);
+    setHorarios(datos.horarios ?? []);
   }
   async function cambiar(id: string, estado: string) {
     setCambiando(id);
     await fetch("/api/panel", { method: "PATCH", headers: { "Content-Type": "application/json", "x-panel-clave": clave }, body: JSON.stringify({ id, estado }) });
     setReservas((prev) => prev?.map((r) => (r.id === id ? { ...r, estado } : r)) ?? null);
     setCambiando(null);
+  }
+  async function guardarHorario(e: React.FormEvent) {
+    e.preventDefault(); if (!diaHorario) return; setGuardandoHorario(true);
+    const r = await fetch("/api/panel", { method: "PUT", headers: { "Content-Type": "application/json", "x-panel-clave": clave }, body: JSON.stringify({ fecha: diaHorario, horaFin: Number(cierreHorario) }) });
+    const datos = await r.json().catch(() => ({}));
+    if (r.ok) setHorarios(datos.horarios ?? []);
+    setGuardandoHorario(false);
   }
   const grupos = useMemo(() => {
     const mapa = new Map<string, Reserva[]>();
@@ -83,6 +96,32 @@ export default function Panel() {
         </div>
         <Badge variant="secondary" className="px-3 py-1 text-sm">{activas === 1 ? "1 turno activo" : `${activas} turnos activos`}</Badge>
       </header>
+
+      <Card className="mt-10"><CardHeader>
+        <CardTitle className="font-titular text-2xl">Horario de un día</CardTitle>
+        <CardDescription>Elige un día y hasta qué hora trabajas. Sirve para feriados: puedes cerrar entero o salir más temprano, y la página deja de ofrecer esas horas.</CardDescription>
+      </CardHeader><CardContent>
+        <form onSubmit={guardarHorario} className="flex flex-wrap items-end gap-3">
+          <div className="grid gap-2"><Label htmlFor="dia-horario">Día</Label>
+            <Input id="dia-horario" type="date" required value={diaHorario} onChange={(e) => setDiaHorario(e.target.value)} className="h-11" /></div>
+          <div className="grid gap-2"><Label>Hasta</Label>
+            <Select value={cierreHorario} onValueChange={setCierreHorario}>
+              <SelectTrigger className="h-11 w-52"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="9">Cerrado ese día</SelectItem>
+                {[10,11,12,13,14,15,16].map((h) => <SelectItem key={h} value={String(h)}>{horaLegible(`${String(h).padStart(2,"0")}:00`)}</SelectItem>)}
+                <SelectItem value="17">Horario normal, 5:00 p. m.</SelectItem>
+              </SelectContent>
+            </Select></div>
+          <Button type="submit" disabled={guardandoHorario || !diaHorario} className="boton-luz h-11 font-semibold">
+            {guardandoHorario && <Loader2 className="animate-spin" aria-hidden="true" />}Guardar horario
+          </Button>
+        </form>
+        {horarios.length > 0 && (
+          <ul className="mt-4 grid gap-1 text-sm text-gris-texto">
+            {horarios.map((h) => <li key={h.fecha} className="capitalize">{fechaLegible(h.fecha)}: {Number(h.hora_fin) <= 9 ? "cerrado" : `hasta las ${horaLegible(`${String(h.hora_fin).padStart(2,"0")}:00`)}`}</li>)}
+          </ul>)}
+      </CardContent></Card>
 
       {reservas.length === 0 && (
         <Card className="mt-10"><CardContent className="flex flex-col items-center gap-3 py-14 text-center">
