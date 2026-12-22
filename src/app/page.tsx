@@ -93,7 +93,8 @@ const pasosReserva = [
   },
 ];
 
-const preguntas = [
+function preguntasDe(tasa: TasaDia) {
+  return [
   {
     pregunta: "¿Atiende sin cita?",
     respuesta:
@@ -112,14 +113,17 @@ const preguntas = [
   {
     pregunta: "¿Cómo se paga?",
     respuesta:
-      "En CUP a la tasa del día de elTOQUE, que es la que ves junto a cada precio, o en USD si lo prefieres.",
+      tasa
+        ? `En CUP a la tasa de hoy (${tasa.valor} CUP por USD, elTOQUE), que es la que ves junto a cada precio, o en USD si lo prefieres.`
+        : "En CUP al cambio del día de tu cita, o en USD si lo prefieres.",
   },
   {
     pregunta: "¿El retoque siempre cuesta 2 USD?",
     respuesta:
       "Depende del estado en que lleguen las pestañas; la lashista te lo confirma al escribirle.",
   },
-];
+  ];
+}
 
 export default async function Pagina() {
   const tasa = await tasaUsdHoy();
@@ -137,9 +141,8 @@ export default async function Pagina() {
               Servicios y precios
             </h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto lg:mt-0 lg:max-w-md lg:text-right">
-              {tasa
-                ? `Precios en USD y su equivalente en CUP a la tasa de hoy (${tasa.valor} CUP por USD, elTOQUE). Se paga en CUP o en USD.`
-                : "Precios en USD y su equivalente en CUP de referencia. Se paga en CUP al cambio del día de tu cita, o en USD."}
+              Precios en USD y su equivalente en CUP. Se paga en CUP o en
+              USD.
             </p>
           </div>
 
@@ -262,7 +265,7 @@ export default async function Pagina() {
               </p>
             </div>
             <div className="mt-10 lg:col-span-7 lg:mt-0">
-              {preguntas.map((item) => (
+              {preguntasDe(tasa).map((item) => (
                 <details
                   key={item.pregunta}
                   className="group border-t border-linea last:border-b"
