@@ -38,7 +38,6 @@ async function asegurarTabla() {
     tratamiento TEXT NOT NULL, fecha TEXT NOT NULL, hora TEXT NOT NULL,
     estado TEXT NOT NULL DEFAULT 'pendiente', creada TEXT NOT NULL)`;
   await sql`ALTER TABLE reservas ADD COLUMN IF NOT EXISTS duracion INT NOT NULL DEFAULT 1`;
-  await sql`ALTER TABLE reservas ADD COLUMN IF NOT EXISTS token_hash TEXT`;
   // Un turno activo por día y hora, garantizado por la base: dos clientas
   // a la vez no pueden apartar el mismo turno aunque lleguen juntas. Si ya
   // hubiera duplicados viejos, el índice no se crea y la página sigue viva.
@@ -178,29 +177,4 @@ export async function leerHorariosEspeciales() {
   await asegurarTabla();
   await sql`CREATE TABLE IF NOT EXISTS horarios_dia (fecha TEXT PRIMARY KEY, hora_fin INT NOT NULL)`;
   return await sql`SELECT fecha, hora_fin FROM horarios_dia WHERE fecha >= ${ahoraHabana().fecha} ORDER BY fecha`;
-}
-
-// Token de la clienta: llave aleatoria, en la base solo su hash.
-import { createHash, randomBytes } from "crypto";
-export function nuevoToken() {
-  const token = randomBytes(32).toString("base64url");
-  return { token, hash: createHash("sha256").update(token).digest("hex") };
-}
-export async function guardarToken(id: string, hash: string) {
-  if (!sql) return;
-  await asegurarTabla();
-  await sql`UPDATE reservas SET token_hash = ${hash} WHERE id = ${id}`;
-}
-export async function reservaPorToken(token: string) {
-  if (!sql || !token || token.length < 20) return null;
-  await asegurarTabla();
-  const hash = createHash("sha256").update(token).digest("hex");
-  const filas = await sql`SELECT id, tratamiento, fecha, hora, estado, duracion FROM reservas WHERE token_hash = ${hash}`;
-  return filas.length ? filas[0] : null;
-}
-export async function cancelarPorToken(token: string) {
-  const r = await reservaPorToken(token);
-  if (!r || r.estado === "cancelada") return false;
-  await sql!`UPDATE reservas SET estado = 'cancelada' WHERE id = ${r.id}`;
-  return true;
 }

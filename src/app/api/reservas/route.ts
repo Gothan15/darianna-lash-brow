@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, guardarToken, leerCierre, leerReservas, nuevoToken, validarTurno,
+  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, leerCierre, leerReservas, validarTurno,
 } from "@/lib/reservas";
 import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
 import { avisarDarianna, fechaLegible } from "@/lib/telegram";
@@ -65,7 +65,5 @@ export async function POST(req: Request) {
   if (!(await crearReserva(reserva)))
     return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });
   await avisarDarianna(`Nueva reserva\n${nombre} · ${tratamiento}\n${fechaLegible(fecha, hora)}\nContacto ${contacto}\nPendiente de confirmación y de la seña.`, reserva.id);
-  const { token, hash } = nuevoToken();
-  await guardarToken(reserva.id, hash);
-  return NextResponse.json({ ok: true, token, reserva: { fecha, hora, tratamiento } });
+  return NextResponse.json({ ok: true, reserva: { fecha, hora, tratamiento } });
 }
