@@ -287,7 +287,7 @@ export default async function Pagina() {
         </section>
       </main>
 
-      <footer className="bg-tinta px-5 py-14 text-blanco-frio sm:px-8 lg:px-14">
+      <footer className="bg-tinta px-5 pt-14 pb-28 text-blanco-frio sm:px-8 md:pb-14 lg:px-14">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-titular text-4xl font-semibold">{negocio.nombre}</p>
@@ -298,6 +298,9 @@ export default async function Pagina() {
           </div>
           <div className="lg:col-span-4">
             <p className="font-medium">Dónde y cuándo</p>
+            <p className="mt-3 leading-relaxed text-blanco-frio/75">
+              {negocio.direccion}, {negocio.zona}
+            </p>
             <p className="mt-1 text-blanco-frio/75">{negocio.horario}</p>
             <p className="mt-1 text-blanco-frio/75">
               WhatsApp {negocio.whatsappVisible}
