@@ -110,7 +110,7 @@ export default function Panel() {
                 </CardHeader>
                 <CardContent>
                   <a href={`https://wa.me/${r.contacto.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium text-morado underline decoration-2 underline-offset-4 hover:text-morado-oscuro">
-                    <Phone className="size-4" aria-hidden="true" />{r.contacto}
+                    <Phone className="size-4" aria-hidden="true" />{r.contacto.replace(/^(\+53)(\d+)$/, "$1 $2")}
                   </a>
                   {r.estado !== "cancelada" && (<>
                     <Separator className="my-4" />
