@@ -57,12 +57,23 @@ export function enlaceWhatsApp(servicio?: string): string {
 
 // Aviso tras apartar en la página: lleva nombre, tratamiento, día y hora,
 // para que Darianna lo vea al momento en su WhatsApp sin abrir el panel.
+export function listaNatural(partes: string[]): string {
+  if (partes.length <= 1) return partes[0] ?? "";
+  return `${partes.slice(0, -1).join(", ")} y ${partes[partes.length - 1]}`;
+}
+
 export function enlaceWhatsAppReserva(
-  nombre: string, tratamiento: string, fecha: string, hora: string,
+  nombre: string, tratamientos: string[], fecha: string, hora: string,
 ): string {
+  const dia = new Date(`${fecha}T12:00:00`).toLocaleDateString("es-CU", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+  const h = Number(hora.slice(0, 2));
+  const horaLegible = `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "de la mañana" : "de la tarde"}`;
   const texto =
-    `Hola Darianna, soy ${nombre}. Aparté en tu página ${tratamiento} ` +
-    `el ${fecha} a las ${hora}. ¿Me confirmas y me dices cómo enviar la seña?`;
+    `Hola Darianna, soy ${nombre}. Acabo de apartar en tu página ` +
+    `${listaNatural(tratamientos.map((t) => t.toLowerCase()))} para el ${dia} ` +
+    `a las ${horaLegible}. ¿Me confirmas el turno y me dices cómo te envío la seña?`;
   return `https://wa.me/${negocio.whatsappInternacional}?text=${encodeURIComponent(texto)}`;
 }
 

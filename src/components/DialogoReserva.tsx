@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { enlaceWhatsApp, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
+import { enlaceWhatsAppReserva, listaNatural, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
 const servicios = [...serviciosPestanas, ...serviciosCejas];
 const tratamientos = servicios.map((s) => s.nombre);
@@ -94,11 +94,11 @@ export default function DialogoReserva() {
         {listo ? (
           <div>
             <p className="leading-relaxed">
-              Tu turno quedó apartado: <strong>{elegidos.join(" + ")}</strong>, el {fecha} a las {hora}.
+              Tu turno quedó apartado: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, el {fecha} a las {hora}.
               Darianna te confirma por tu número y te dice cómo enviar la seña.
             </p>
             <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
-              <a href={enlaceWhatsApp(elegidos.join(" y ").toLowerCase())} target="_blank" rel="noopener noreferrer">
+              <a href={enlaceWhatsAppReserva(nombre, elegidos, fecha, hora)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> Avisarle también por WhatsApp
               </a>
             </Button>
