@@ -23,7 +23,7 @@ export default function Mapa() {
         observador.disconnect();
         const L = await import("leaflet");
         const m = L.map(nodo, { scrollWheelZoom: false, attributionControl: true })
-          .setView([CENTRO[1], CENTRO[0]], 16);
+          .setView([CENTRO[1], CENTRO[0]], 19);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
           maxZoom: 19,
