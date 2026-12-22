@@ -1,70 +1,135 @@
 "use client";
+// Panel privado de Darianna con componentes shadcn/ui: Card, Badge, Button.
+import { useMemo, useState } from "react";
+import { CalendarDays, CalendarX2, Check, Clock, Loader2, Lock, Phone, Sparkles, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
-// Panel privado de Darianna: entra con su clave y ve todos sus turnos.
-// La clave se comprueba en el servidor, nunca viaja en el código público.
+type Reserva = { id: string; nombre: string; contacto: string; tratamiento: string; fecha: string; hora: string; estado: string; duracion?: number };
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
-import { useState } from "react";
-
-type Reserva = {
-  id: string; nombre: string; contacto: string; tratamiento: string;
-  fecha: string; hora: string; estado: string;
-};
+function fechaLegible(fecha: string) {
+  const d = new Date(`${fecha}T12:00:00`);
+  const clave = (x: Date) => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  const hoy = new Date(); const manana = new Date(hoy); manana.setDate(hoy.getDate()+1);
+  if (fecha === clave(hoy)) return "Hoy";
+  if (fecha === clave(manana)) return "Mañana";
+  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+}
+function horaLegible(hora: string) {
+  const h = Number(hora.slice(0,2));
+  return `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "a. m." : "p. m."}`;
+}
 
 export default function Panel() {
   const [clave, setClave] = useState("");
   const [reservas, setReservas] = useState<Reserva[] | null>(null);
   const [error, setError] = useState("");
+  const [entrando, setEntrando] = useState(false);
+  const [cambiando, setCambiando] = useState<string | null>(null);
 
   async function entrar(e: React.FormEvent) {
-    e.preventDefault(); setError("");
+    e.preventDefault(); setError(""); setEntrando(true);
     const r = await fetch("/api/panel", { headers: { "x-panel-clave": clave }, cache: "no-store" });
     const datos = await r.json().catch(() => ({}));
+    setEntrando(false);
     if (!r.ok) { setError(datos.error ?? "No se pudo entrar."); return; }
     setReservas(datos.reservas);
   }
-
   async function cambiar(id: string, estado: string) {
-    await fetch("/api/panel", {
-      method: "PATCH", headers: { "Content-Type": "application/json", "x-panel-clave": clave },
-      body: JSON.stringify({ id, estado }),
-    });
+    setCambiando(id);
+    await fetch("/api/panel", { method: "PATCH", headers: { "Content-Type": "application/json", "x-panel-clave": clave }, body: JSON.stringify({ id, estado }) });
     setReservas((prev) => prev?.map((r) => (r.id === id ? { ...r, estado } : r)) ?? null);
+    setCambiando(null);
   }
+  const grupos = useMemo(() => {
+    const mapa = new Map<string, Reserva[]>();
+    for (const r of reservas ?? []) { if (!mapa.has(r.fecha)) mapa.set(r.fecha, []); mapa.get(r.fecha)!.push(r); }
+    return [...mapa.entries()].sort(([a],[b]) => a.localeCompare(b));
+  }, [reservas]);
+  const activas = (reservas ?? []).filter((r) => r.estado !== "cancelada").length;
 
   if (!reservas) return (
-    <main className="mx-auto max-w-md px-5 py-20">
-      <h1 className="font-titular text-4xl font-semibold">Panel de Darianna</h1>
-      <p className="mt-3 text-gris-texto">Solo para ti: aquí ves y organizas tus turnos.</p>
-      <form onSubmit={entrar} className="mt-8 grid gap-4">
-        <label className="grid gap-1 text-sm font-medium">Tu clave
-          <input type="password" required value={clave} onChange={(e) => setClave(e.target.value)}
-            autoComplete="current-password" className="border border-linea bg-white px-3 py-3 text-base" />
-        </label>
-        {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
-        <button className="boton-luz px-6 py-4 font-semibold text-white">Entrar</button>
-      </form>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-16">
+      <p className="flex items-center gap-2 text-sm font-medium text-morado"><Lock className="size-4" aria-hidden="true" /> Solo para la lashista</p>
+      <h1 className="mt-3 font-titular text-5xl font-semibold">Panel de Darianna</h1>
+      <p className="mt-3 leading-relaxed text-gris-texto">Aquí ves tus turnos, los confirmas y los cancelas. La hora que canceles vuelve a salir libre en la página.</p>
+      <Card className="mt-8"><CardContent>
+        <form onSubmit={entrar} className="grid gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="clave">Tu clave</Label>
+            <Input id="clave" type="password" required value={clave} onChange={(e) => setClave(e.target.value)} autoComplete="current-password" className="h-12 text-base" />
+          </div>
+          {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
+          <Button type="submit" disabled={entrando} className="boton-luz h-12 text-base font-semibold">
+            {entrando && <Loader2 className="animate-spin" aria-hidden="true" />}{entrando ? "Entrando…" : "Entrar"}
+          </Button>
+        </form>
+      </CardContent></Card>
     </main>
   );
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-16">
-      <h1 className="font-titular text-4xl font-semibold">Tus turnos</h1>
-      {reservas.length === 0 && <p className="mt-6 text-gris-texto">Todavía no hay reservas.</p>}
-      <ul className="mt-8">
-        {reservas.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-linea py-5">
-            <p className="font-titular text-2xl font-semibold tabular-nums">{r.fecha} · {r.hora}</p>
-            <p><strong>{r.nombre}</strong> — {r.tratamiento} · {r.contacto}</p>
-            <p className="text-sm text-gris-texto">{r.estado}</p>
-            <span className="flex gap-4">
-              {r.estado !== "confirmada" && (
-                <button onClick={() => cambiar(r.id, "confirmada")} className="font-medium text-morado underline underline-offset-4">Confirmar</button>)}
-              {r.estado !== "cancelada" && (
-                <button onClick={() => cambiar(r.id, "cancelada")} className="font-medium text-red-800 underline underline-offset-4">Cancelar</button>)}
-            </span>
-          </li>
-        ))}
-      </ul>
+    <main className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-medium text-morado"><Sparkles className="size-4" aria-hidden="true" /> Darianna Lash &amp; Brow</p>
+          <h1 className="mt-2 font-titular text-5xl font-semibold">Tus turnos</h1>
+        </div>
+        <Badge variant="secondary" className="px-3 py-1 text-sm">{activas === 1 ? "1 turno activo" : `${activas} turnos activos`}</Badge>
+      </header>
+
+      {reservas.length === 0 && (
+        <Card className="mt-10"><CardContent className="flex flex-col items-center gap-3 py-14 text-center">
+          <CalendarX2 className="size-10 text-morado-claro" aria-hidden="true" />
+          <p className="font-titular text-2xl font-medium">Todavía no hay reservas</p>
+          <p className="max-w-sm text-gris-texto">Cuando una clienta aparte su hora en la página, su turno aparece aquí con nombre, contacto y tratamiento.</p>
+        </CardContent></Card>
+      )}
+
+      {grupos.map(([fecha, delDia]) => (
+        <section key={fecha} className="mt-10">
+          <h2 className="flex items-center gap-2 font-titular text-3xl font-semibold capitalize">
+            <CalendarDays className="size-6 text-morado" aria-hidden="true" />{fechaLegible(fecha)}
+            <span className="font-texto text-sm font-normal text-gris-texto">{delDia.filter((r) => r.estado !== "cancelada").length} {delDia.filter((r) => r.estado !== "cancelada").length === 1 ? "turno" : "turnos"}</span>
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {delDia.map((r) => (
+              <Card key={r.id} className={r.estado === "cancelada" ? "opacity-55" : undefined}>
+                <CardHeader>
+                  <div className="flex items-start justify-between gap-3">
+                    <CardTitle className="flex items-center gap-2 font-titular text-3xl tabular-nums"><Clock className="size-6 text-morado" aria-hidden="true" />{horaLegible(r.hora)}</CardTitle>
+                    <Badge variant={r.estado === "confirmada" ? "default" : "secondary"} className={r.estado === "cancelada" ? "bg-red-100 text-red-900" : undefined}>{r.estado}</Badge>
+                  </div>
+                  <CardDescription className="text-base"><strong className="text-tinta">{r.nombre}</strong> · {r.tratamiento}{(r.duracion ?? 1) > 1 && ` · ${r.duracion} horas seguidas`}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <a href={`https://wa.me/${r.contacto.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-medium text-morado underline decoration-2 underline-offset-4 hover:text-morado-oscuro">
+                    <Phone className="size-4" aria-hidden="true" />{r.contacto}
+                  </a>
+                  {r.estado !== "cancelada" && (<>
+                    <Separator className="my-4" />
+                    <div className="flex gap-3">
+                      {r.estado !== "confirmada" && (
+                        <Button onClick={() => cambiar(r.id, "confirmada")} disabled={cambiando === r.id} className="boton-luz flex-1 font-semibold">
+                          {cambiando === r.id ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}Confirmar
+                        </Button>)}
+                      <Button variant="outline" onClick={() => cambiar(r.id, "cancelada")} disabled={cambiando === r.id} className="flex-1 border-red-300 font-medium text-red-800 hover:bg-red-50">
+                        <X aria-hidden="true" /> Cancelar turno
+                      </Button>
+                    </div>
+                  </>)}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }
