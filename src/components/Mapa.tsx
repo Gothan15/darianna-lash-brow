@@ -22,40 +22,33 @@ export default function Mapa() {
         if (!entradas[0].isIntersecting || mapa) return;
         observador.disconnect();
         const maplibregl = await import("maplibre-gl");
-        const estilo = await fetch("https://tiles.openfreemap.org/styles/liberty")
-          .then((r) => r.json())
-          .catch(() => null);
-        if (estilo) {
-          for (const capa of estilo.layers ?? []) {
-            const id = String(capa.id).toLowerCase();
-            capa.paint = capa.paint ?? {};
-            if (capa.type === "fill" && id.includes("water")) capa.paint["fill-color"] = "#c9a6ec";
-            else if (capa.type === "fill" && (id.includes("park") || id.includes("grass") || id.includes("wood")))
-              capa.paint["fill-color"] = "#e7dcf5";
-            else if (capa.type === "background") capa.paint["background-color"] = "#efe9f7";
-            else if (capa.type === "fill" && id.includes("building")) capa.paint["fill-color"] = "#e3dcea";
-            else if (capa.type === "line" && id.includes("casing"))
-              capa.paint["line-color"] = "#b79ad9";
-            else if (capa.type === "line" && (id.includes("motorway") || id.includes("trunk") || id.includes("primary")))
-              capa.paint["line-color"] = "#6d28a8";
-            else if (capa.type === "line") capa.paint["line-color"] = "#d9cdee";
-            else if (capa.type === "symbol") {
-              capa.paint["text-color"] = "#17121f";
-              capa.paint["text-halo-color"] = "#f7f6f9";
-              capa.paint["text-halo-width"] = 1.2;
-            }
-          }
-        }
         const m = new maplibregl.Map({
           container: nodo,
-          style: estilo ?? "https://tiles.openfreemap.org/styles/liberty",
+          style: "https://tiles.openfreemap.org/styles/liberty",
           center: CENTRO,
           zoom: 16,
           attributionControl: { compact: true },
         });
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+        m.on("load", () => {
+          m.resize();
+          for (const capa of m.getStyle().layers ?? []) {
+            const id = capa.id.toLowerCase();
+            try {
+              if (capa.type === "background") m.setPaintProperty(capa.id, "background-color", "#efe9f7");
+              else if (capa.type === "fill" && id.includes("water")) m.setPaintProperty(capa.id, "fill-color", "#c9a6ec");
+              else if (capa.type === "fill" && (id.includes("park") || id.includes("grass") || id.includes("wood"))) m.setPaintProperty(capa.id, "fill-color", "#e7dcf5");
+              else if (capa.type === "fill" && id.includes("building")) m.setPaintProperty(capa.id, "fill-color", "#e3dcea");
+              else if (capa.type === "line" && id.includes("casing")) m.setPaintProperty(capa.id, "line-color", "#b79ad9");
+              else if (capa.type === "line" && (id.includes("motorway") || id.includes("trunk") || id.includes("primary"))) m.setPaintProperty(capa.id, "line-color", "#6d28a8");
+              else if (capa.type === "symbol") {
+                m.setPaintProperty(capa.id, "text-color", "#17121f");
+                m.setPaintProperty(capa.id, "text-halo-color", "#f7f6f9");
+              }
+            } catch { /* capa sin esa propiedad: se queda como viene */ }
+          }
+        });
         m.scrollZoom.disable();
-        m.on("load", () => m.resize());
         const pin = document.createElement("div");
         pin.className = "pin-darianna";
         pin.setAttribute("aria-label", negocio.direccion);
