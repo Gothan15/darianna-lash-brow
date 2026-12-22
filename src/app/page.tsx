@@ -87,7 +87,7 @@ const pasosReserva = [
   {
     titulo: "Confirma con la seña",
     texto:
-      "La lashista te escribe a tu número y te dice cómo enviar la mitad del precio. Con la seña, tu cita queda confirmada.",
+      "Al apartar, la página te manda a escribirle por WhatsApp con el mensaje ya listo. Por ahí te confirma y te dice cómo enviar la mitad del precio. Sin ese mensaje y sin la seña, la hora no queda guardada.",
   },
   {
     titulo: "Ven a tu hora",

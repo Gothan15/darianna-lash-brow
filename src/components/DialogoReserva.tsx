@@ -100,7 +100,7 @@ export default function DialogoReserva() {
     const datos = await r.json().catch(() => ({}));
     setEnviando(false);
     if (!r.ok) { setError(datos.error ?? "No se pudo reservar. Inténtalo otra vez."); cargarHoras(fecha); return; }
-    if (datos.token) { localStorage.setItem("darianna-token", datos.token); window.dispatchEvent(new Event("cita-apartada")); }
+    
     setListo(true);
   }
 
@@ -117,13 +117,12 @@ export default function DialogoReserva() {
         {listo ? (
           <div>
             <p className="leading-relaxed">
-              Tu turno quedó apartado: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, {fechaHoraLegible(fecha, hora)}.
-              Darianna te confirma por tu número y te dice cómo enviar la seña.
-              Al abrir esta página verás tu cita arriba, sin crear cuenta.
+              Tu hora quedó apartada: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, {fechaHoraLegible(fecha, hora)}.
+              Para que la reserva quede establecida tienes que escribirle ahora por WhatsApp: por ahí te confirma y te dice cómo enviar la seña de la mitad. Sin ese mensaje, la hora no queda guardada.
             </p>
             <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
               <a href={enlaceWhatsAppReserva(nombre, elegidos, fecha, hora)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle /> Avisarle también por WhatsApp
+                <MessageCircle /> Escribirle por WhatsApp ahora
               </a>
             </Button>
           </div>
