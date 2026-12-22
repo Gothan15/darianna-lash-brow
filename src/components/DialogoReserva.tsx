@@ -110,7 +110,7 @@ export default function DialogoReserva() {
         <DialogHeader>
           <DialogTitle className="font-titular text-3xl font-semibold">Reservar tu hora</DialogTitle>
           <DialogDescription className="text-gris-texto">
-            Elige día y hora libre. La cita se confirma con la seña de la mitad.
+            Elige día y hora libre. Al reservar se abre WhatsApp con tu mensaje listo: por ahí confirmas y envías la seña de la mitad.
           </DialogDescription>
         </DialogHeader>
 
@@ -236,7 +236,7 @@ export default function DialogoReserva() {
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
             <Button type="submit" disabled={enviando || !hora || elegidos.length === 0 || elegidos.length > 8 || nombre.trim().length < 2 || !isValidPhoneNumber(contacto)}
               className="boton-luz h-auto rounded-[10px] px-6 py-4 text-base font-semibold text-white">
-              {enviando ? "Apartando tu turno…" : "Apartar este turno"}
+              {enviando ? "Apartando tu turno…" : <><MessageCircle /> Reservar por WhatsApp</>}
             </Button>
           </form>
         )}
