@@ -24,7 +24,7 @@ export default function Mapa() {
         const maplibregl = await import("maplibre-gl");
         const m = new maplibregl.Map({
           container: nodo,
-          style: "https://tiles.openfreemap.org/styles/liberty",
+          style: "https://tiles.openfreemap.org/styles/positron",
           center: CENTRO,
           zoom: 15,
           attributionControl: { compact: true },
