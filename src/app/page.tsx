@@ -131,11 +131,11 @@ export default async function Pagina() {
 
         {/* Servicios y precios */}
         <section id="servicios" className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
-          <div className="max-w-4xl">
+          <div className="lg:flex lg:items-end lg:justify-between lg:gap-16">
             <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
               Servicios y precios
             </h2>
-            <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto">
+            <p className="mt-4 max-w-2xl leading-relaxed text-gris-texto lg:mt-0 lg:max-w-md lg:text-right">
               {tasa
                 ? `Precios en USD y su equivalente en CUP a la tasa de hoy (${tasa.valor} CUP por USD, elTOQUE). Se paga en CUP o en USD.`
                 : "Precios en USD y su equivalente en CUP de referencia. Se paga en CUP al cambio del día de tu cita, o en USD."}
@@ -241,11 +241,18 @@ export default async function Pagina() {
 
         {/* Preguntas frecuentes con datos del negocio, sin relleno. */}
         <section className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">
-          <div className="max-w-3xl">
-            <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
-              Antes de reservar
-            </h2>
-            <div className="mt-10">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-5">
+              <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
+                Antes de reservar
+              </h2>
+              <p className="mt-4 max-w-md leading-relaxed text-gris-texto">
+                Lo que preguntan las clientas antes de apartar su hora. Si
+                falta algo, escríbele a Darianna por WhatsApp al{" "}
+                {negocio.whatsappVisible}.
+              </p>
+            </div>
+            <div className="mt-10 lg:col-span-7 lg:mt-0">
               {preguntas.map((item) => (
                 <details
                   key={item.pregunta}
