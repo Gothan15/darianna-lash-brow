@@ -91,7 +91,7 @@ const pasosReserva = [
   },
   {
     titulo: "Ven a tu hora",
-    texto: `Te espera en ${negocio.direccion}, ${negocio.zona}.`,
+    texto: "Te espera en Luyanó, a tu hora.",
   },
 ];
 
@@ -210,9 +210,8 @@ export default async function Pagina() {
               Dónde queda
             </h2>
             <p className="mt-8 font-titular text-3xl leading-snug font-medium text-balance sm:text-4xl">
-              {negocio.direccion}
+              En Luyanó, Diez de Octubre
             </p>
-            <p className="mt-3 text-lg text-gris-texto">{negocio.zona}</p>
 
             <dl className="mt-12 w-full">
               <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
@@ -299,9 +298,6 @@ export default async function Pagina() {
           </div>
           <div className="lg:col-span-4">
             <p className="font-medium">Dónde y cuándo</p>
-            <p className="mt-3 leading-relaxed text-blanco-frio/75">
-              {negocio.direccion}, {negocio.zona}
-            </p>
             <p className="mt-1 text-blanco-frio/75">{negocio.horario}</p>
             <p className="mt-1 text-blanco-frio/75">
               WhatsApp {negocio.whatsappVisible}

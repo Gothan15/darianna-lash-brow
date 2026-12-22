@@ -149,7 +149,7 @@ export default function Portada() {
             </h1>
 
             <p className="mt-6 max-w-md text-base leading-relaxed text-blanco-frio/80 sm:text-lg">
-              Pestañas de punto y cejas en {negocio.direccion}, Luyanó. Una
+              Pestañas de punto y cejas en Luyanó. Una
               hora acostada y sales sin maquillarte la mirada cada mañana.
             </p>
 
@@ -168,7 +168,7 @@ export default function Portada() {
 
           {/* Datos en la esquina de abajo: precio ancla y horario, en la
               primera pantalla también en móvil. */}
-          <div className="px-5 pb-10 sm:px-8 lg:px-14 lg:pb-12">
+          <div className="hidden px-5 pb-10 sm:block sm:px-8 lg:px-14 lg:pb-12">
             <div className="flex flex-wrap items-baseline gap-x-10 gap-y-3 border-t border-blanco-frio/20 pt-6">
               <p>
                 <span className="font-titular text-4xl font-semibold tabular-nums">
