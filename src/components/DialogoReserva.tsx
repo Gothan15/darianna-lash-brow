@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { es } from "date-fns/locale";
-import { CalendarClock, MessageCircle } from "lucide-react";
+import { CalendarClock, Clock3, MessageCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -14,12 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { enlaceWhatsApp, serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
-const tratamientos = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nombre);
+const servicios = [...serviciosPestanas, ...serviciosCejas];
+const tratamientos = servicios.map((s) => s.nombre);
 
 function aFecha(dia: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(dia);
@@ -33,7 +32,7 @@ export default function DialogoReserva() {
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState("");
   const [contacto, setContacto] = useState("");
-  const [tratamiento, setTratamiento] = useState(tratamientos[0]);
+  const [elegidos, setElegidos] = useState<string[]>([tratamientos[0]]);
   const [dia, setDia] = useState<Date>(new Date());
   const [hora, setHora] = useState("");
   const [horas, setHoras] = useState<string[]>([]);
@@ -54,7 +53,7 @@ export default function DialogoReserva() {
   useEffect(() => {
     const abrir = (e: Event) => {
       const elegido = (e as CustomEvent<string>).detail;
-      if (elegido && tratamientos.includes(elegido)) setTratamiento(elegido);
+      if (elegido && tratamientos.includes(elegido)) setElegidos([elegido]);
       setListo(false); setError("");
       cargarHoras(aFecha(dia));
       setAbierto(true);
@@ -68,7 +67,7 @@ export default function DialogoReserva() {
     setError(""); setEnviando(true);
     const r = await fetch("/api/reservas", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, contacto, tratamiento, fecha, hora }),
+      body: JSON.stringify({ nombre, contacto, tratamientos: elegidos, fecha, hora }),
     });
     const datos = await r.json().catch(() => ({}));
     setEnviando(false);
@@ -78,7 +77,7 @@ export default function DialogoReserva() {
 
   return (
     <Dialog open={abierto} onOpenChange={setAbierto}>
-      <DialogContent className="max-h-[92svh] overflow-y-auto rounded-3xl bg-blanco-frio text-tinta sm:max-w-md">
+      <DialogContent className="sin-barra max-h-[92svh] overflow-y-auto rounded-3xl border-0 bg-blanco-frio p-6 text-tinta shadow-[0_24px_64px_-16px_rgba(23,18,31,0.45)] sm:max-w-md sm:p-8">
         <DialogHeader>
           <DialogTitle className="font-titular text-3xl font-semibold">Reservar tu hora</DialogTitle>
           <DialogDescription className="text-gris-texto">
@@ -89,11 +88,11 @@ export default function DialogoReserva() {
         {listo ? (
           <div>
             <p className="leading-relaxed">
-              Tu turno quedó apartado: <strong>{tratamiento}</strong>, el {fecha} a las {hora}.
+              Tu turno quedó apartado: <strong>{elegidos.join(" + ")}</strong>, el {fecha} a las {hora}.
               Darianna te confirma por tu número y te dice cómo enviar la seña.
             </p>
             <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
-              <a href={enlaceWhatsApp(tratamiento.toLowerCase())} target="_blank" rel="noopener noreferrer">
+              <a href={enlaceWhatsApp(elegidos.join(" y ").toLowerCase())} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> Avisarle también por WhatsApp
               </a>
             </Button>
@@ -111,17 +110,40 @@ export default function DialogoReserva() {
                 placeholder="+53 63287239" onChange={(e) => setContacto(e.target.value)}
                 className="h-12 rounded-xl bg-white text-base" />
             </div>
-            <div className="grid gap-2">
-              <Label>Tratamiento</Label>
-              <Select value={tratamiento} onValueChange={setTratamiento}>
-                <SelectTrigger className="h-12 w-full rounded-xl bg-white text-base">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {tratamientos.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            <fieldset>
+              <legend className="flex items-center gap-2 text-sm font-medium">
+                <Sparkles className="size-4 text-morado" /> Tratamientos
+              </legend>
+              <p className="mt-1 text-sm text-gris-texto">
+                Puedes agendar varios en la misma visita: cada uno ocupa una hora seguida.
+              </p>
+              <div className="mt-3 grid gap-2">
+                {servicios.map((servicio) => {
+                  const marcado = elegidos.includes(servicio.nombre);
+                  return (
+                    <label key={servicio.nombre}
+                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-colors ${marcado ? "border-morado bg-[#f3edf9]" : "border-linea bg-white hover:border-morado/50"}`}>
+                      <Checkbox checked={marcado}
+                        onCheckedChange={(v) => setElegidos((prev) =>
+                          v ? [...prev, servicio.nombre] : prev.filter((t) => t !== servicio.nombre))}
+                        className="size-5 rounded-md data-[state=checked]:border-morado data-[state=checked]:bg-morado" />
+                      <span className="flex-1 font-medium">{servicio.nombre}</span>
+                      <span className="font-titular text-lg font-semibold tabular-nums">
+                        {servicio.precioUsd} USD
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              {elegidos.length > 0 && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-gris-texto">
+                  <Clock3 className="size-4" />
+                  {elegidos.length} {elegidos.length === 1 ? "hora" : "horas seguidas"} · total{" "}
+                  {servicios.filter((x) => elegidos.includes(x.nombre))
+                    .reduce((suma, x) => suma + x.precioUsd, 0)} USD
+                </p>
+              )}
+            </fieldset>
             <div className="grid gap-2">
               <Label>Día</Label>
               <Calendar mode="single" locale={es} selected={dia} required
@@ -135,7 +157,7 @@ export default function DialogoReserva() {
               </legend>
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {horas.map((h) => {
-                  const ocupada = ocupadas.includes(h);
+                  const ocupada = ocupadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x));
                   return (
                     <Button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
                       variant={hora === h ? "default" : "outline"}
@@ -148,7 +170,7 @@ export default function DialogoReserva() {
               <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las tachadas ya están ocupadas.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
-            <Button type="submit" disabled={enviando || !hora}
+            <Button type="submit" disabled={enviando || !hora || elegidos.length === 0}
               className="boton-luz h-auto rounded-[10px] px-6 py-4 text-base font-semibold text-white">
               {enviando ? "Apartando tu turno…" : "Apartar este turno"}
             </Button>

@@ -17,14 +17,25 @@ export async function POST(req: Request) {
   const datos = await req.json().catch(() => null);
   const nombre = String(datos?.nombre ?? "").trim();
   const contacto = String(datos?.contacto ?? "").trim();
-  const tratamiento = String(datos?.tratamiento ?? "").trim();
+  const lista: unknown[] = Array.isArray(datos?.tratamientos) ? datos.tratamientos : [datos?.tratamiento];
+  const tratamientos: string[] = [...new Set(lista.map((t: unknown) => String(t ?? "").trim()))];
+  const tratamiento = tratamientos.join(" + ");
   const fecha = String(datos?.fecha ?? "");
   const hora = String(datos?.hora ?? "");
   if (nombre.length < 2) return NextResponse.json({ error: "Escribe tu nombre." }, { status: 400 });
   if (contacto.replace(/\D/g, "").length < 8)
     return NextResponse.json({ error: "Escribe un número de contacto válido." }, { status: 400 });
-  if (!TRATAMIENTOS.includes(tratamiento))
-    return NextResponse.json({ error: "Elige el tratamiento." }, { status: 400 });
+  if (!tratamientos.length || tratamientos.some((t) => !TRATAMIENTOS.includes(t)))
+    return NextResponse.json({ error: "Elige al menos un tratamiento." }, { status: 400 });
+  const duracion = tratamientos.length;
+  if (HORAS.indexOf(hora) + duracion > HORAS.length)
+    return NextResponse.json(
+      { error: `Esos ${duracion} tratamientos necesitan ${duracion} horas seguidas y no caben antes de las 5:00 p. m.` },
+      { status: 400 });
+  const ocupadas = await horasOcupadas(fecha);
+  const inicio = HORAS.indexOf(hora);
+  if (HORAS.slice(inicio, inicio + duracion).some((h) => ocupadas.includes(h)))
+    return NextResponse.json({ error: "Alguna de esas horas ya está ocupada. Elige otra hora." }, { status: 409 });
   const problema = validarTurno(fecha, hora);
   if (problema) return NextResponse.json({ error: problema }, { status: 400 });
   // Freno a apartados en masa: un mismo número no bloquea la agenda entera.
@@ -38,7 +49,7 @@ export async function POST(req: Request) {
       { status: 409 });
   const reserva = {
     id: crypto.randomUUID(), nombre, contacto, tratamiento, fecha, hora,
-    estado: "pendiente" as const, creada: new Date().toISOString(),
+    estado: "pendiente" as const, creada: new Date().toISOString(), duracion,
   };
   if (!(await crearReserva(reserva)))
     return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });

@@ -37,16 +37,13 @@ export default function Portada() {
   const seccion = useRef<HTMLElement>(null);
   const menosMovimiento = useReducedMotion();
 
-  // Palabra que rota: dos vueltas completas y se queda en «arreglada.».
+  // Palabra que rota sin parar: arreglada, lista, sin rímel.
   // Con prefers-reduced-motion no rota: la frase se lee entera y quieta.
   const [indice, setIndice] = useState(0);
   useEffect(() => {
     if (menosMovimiento) return;
-    let pasos = 0;
     const temporizador = setInterval(() => {
-      pasos += 1;
-      setIndice(pasos % palabras.length);
-      if (pasos >= palabras.length * 2) clearInterval(temporizador);
+      setIndice((prev) => (prev + 1) % palabras.length);
     }, 2400);
     return () => clearInterval(temporizador);
   }, [menosMovimiento]);

@@ -14,6 +14,7 @@ export type Reserva = {
   fecha: string; // AAAA-MM-DD
   hora: string; // HH:00
   estado: "pendiente" | "confirmada" | "cancelada";
+  duracion?: number; // horas seguidas, un tratamiento por hora
   creada: string;
 };
 
@@ -36,6 +37,7 @@ async function asegurarTabla() {
     id TEXT PRIMARY KEY, nombre TEXT NOT NULL, contacto TEXT NOT NULL,
     tratamiento TEXT NOT NULL, fecha TEXT NOT NULL, hora TEXT NOT NULL,
     estado TEXT NOT NULL DEFAULT 'pendiente', creada TEXT NOT NULL)`;
+  await sql`ALTER TABLE reservas ADD COLUMN IF NOT EXISTS duracion INT NOT NULL DEFAULT 1`;
   // Un turno activo por día y hora, garantizado por la base: dos clientas
   // a la vez no pueden apartar el mismo turno aunque lleguen juntas. Si ya
   // hubiera duplicados viejos, el índice no se crea y la página sigue viva.
@@ -65,9 +67,9 @@ export async function crearReserva(reserva: Reserva): Promise<boolean> {
   if (sql) {
     await asegurarTabla();
     try {
-      await sql`INSERT INTO reservas (id, nombre, contacto, tratamiento, fecha, hora, estado, creada)
+      await sql`INSERT INTO reservas (id, nombre, contacto, tratamiento, fecha, hora, estado, creada, duracion)
         VALUES (${reserva.id}, ${reserva.nombre}, ${reserva.contacto}, ${reserva.tratamiento},
-          ${reserva.fecha}, ${reserva.hora}, ${reserva.estado}, ${reserva.creada})`;
+          ${reserva.fecha}, ${reserva.hora}, ${reserva.estado}, ${reserva.creada}, ${reserva.duracion ?? 1})`;
       return true;
     } catch (e) {
       if (/duplicate|unique/i.test(String(e))) return false;
@@ -113,9 +115,14 @@ export function esDomingo(fecha: string) {
 
 export async function horasOcupadas(fecha: string) {
   const reservas = await leerReservas();
-  return reservas
-    .filter((r) => r.fecha === fecha && r.estado !== "cancelada")
-    .map((r) => r.hora);
+  const ocupadas: string[] = [];
+  for (const r of reservas) {
+    if (r.fecha !== fecha || r.estado === "cancelada") continue;
+    const inicio = HORAS.indexOf(r.hora);
+    for (let i = 0; i < (r.duracion ?? 1); i++)
+      if (HORAS[inicio + i]) ocupadas.push(HORAS[inicio + i]);
+  }
+  return ocupadas;
 }
 
 export function validarTurno(fecha: string, hora: string): string | null {

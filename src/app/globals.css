@@ -324,3 +324,6 @@ h3 {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+/* Diálogo sin barra de scroll visible: se desplaza igual, sin la raya. */
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
