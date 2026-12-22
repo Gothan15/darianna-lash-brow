@@ -26,7 +26,7 @@ export default function Mapa() {
           container: nodo,
           style: "https://tiles.openfreemap.org/styles/liberty",
           center: CENTRO,
-          zoom: 16,
+          zoom: 15,
           attributionControl: { compact: true },
         });
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
