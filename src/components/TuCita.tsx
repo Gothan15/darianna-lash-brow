@@ -47,7 +47,7 @@ export default function TuCita() {
         <CalendarClock className="size-4 text-morado-claro" aria-hidden="true" />
         {cita.estado === "cancelada"
           ? <>Tu cita del {cuando} fue <strong>cancelada</strong>. Escríbele a Darianna para apartar otra hora.</>
-          : <>Tu cita: <strong>{cuando}</strong> · {cita.estado === "confirmada" ? "confirmada" : "pendiente de la seña"}</>}
+          : <>Tu cita: <strong>{cuando}</strong> · {cita.estado === "confirmada" ? "confirmada" : "pendiente de confirmación"}</>}
       </span>
       {cita.estado !== "cancelada" && (confirmando ? (
         <span className="flex items-center gap-2">

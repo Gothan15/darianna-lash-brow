@@ -3,7 +3,7 @@ import {
   HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, guardarToken, leerCierre, leerReservas, nuevoToken, validarTurno,
 } from "@/lib/reservas";
 import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
-import { avisarDarianna } from "@/lib/telegram";
+import { avisarDarianna, fechaLegible } from "@/lib/telegram";
 
 const TRATAMIENTOS = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nombre);
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   };
   if (!(await crearReserva(reserva)))
     return NextResponse.json({ error: "Ese turno se acaba de ocupar. Elige otra hora." }, { status: 409 });
-  await avisarDarianna(`Nueva reserva: ${nombre}, ${tratamiento}, ${fecha} ${hora}. Contacto ${contacto}. Pendiente de la seña.`);
+  await avisarDarianna(`Nueva reserva\n${nombre} · ${tratamiento}\n${fechaLegible(fecha, hora)}\nContacto ${contacto}\nPendiente de confirmación y de la seña.`, reserva.id);
   const { token, hash } = nuevoToken();
   await guardarToken(reserva.id, hash);
   return NextResponse.json({ ok: true, token, reserva: { fecha, hora, tratamiento } });
