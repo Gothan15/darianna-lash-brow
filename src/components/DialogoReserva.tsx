@@ -148,7 +148,7 @@ export default function DialogoReserva() {
                     servicios
                       .filter((x) => elegidos.includes(x.nombre))
                       .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100,
-                  )} USD
+                  )}
                   {tasa &&
                     ` · ${Math.round(
                       (servicios
