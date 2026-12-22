@@ -139,8 +139,11 @@ export default function DialogoReserva() {
                 <p className="mt-3 flex items-center gap-2 text-sm text-gris-texto">
                   <Clock3 className="size-4" />
                   {elegidos.length} {elegidos.length === 1 ? "hora" : "horas seguidas"} · total{" "}
-                  {servicios.filter((x) => elegidos.includes(x.nombre))
-                    .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100)} USD
+                  {precioVisible(
+                    servicios
+                      .filter((x) => elegidos.includes(x.nombre))
+                      .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100,
+                  )} USD
                 </p>
               )}
             </fieldset>
