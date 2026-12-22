@@ -32,11 +32,13 @@ export default function Mapa() {
             if (capa.type === "fill" && id.includes("water")) capa.paint["fill-color"] = "#c9a6ec";
             else if (capa.type === "fill" && (id.includes("park") || id.includes("grass") || id.includes("wood")))
               capa.paint["fill-color"] = "#e7dcf5";
-            else if (capa.type === "background") capa.paint["background-color"] = "#f7f6f9";
+            else if (capa.type === "background") capa.paint["background-color"] = "#efe9f7";
             else if (capa.type === "fill" && id.includes("building")) capa.paint["fill-color"] = "#e3dcea";
+            else if (capa.type === "line" && id.includes("casing"))
+              capa.paint["line-color"] = "#b79ad9";
             else if (capa.type === "line" && (id.includes("motorway") || id.includes("trunk") || id.includes("primary")))
               capa.paint["line-color"] = "#6d28a8";
-            else if (capa.type === "line") capa.paint["line-color"] = "#ffffff";
+            else if (capa.type === "line") capa.paint["line-color"] = "#d9cdee";
             else if (capa.type === "symbol") {
               capa.paint["text-color"] = "#17121f";
               capa.paint["text-halo-color"] = "#f7f6f9";
