@@ -307,7 +307,7 @@ export default async function Pagina() {
 
       {/* Botón fijo solo en móvil: la reserva siempre a un toque,
           sin tapar el pie gracias al hueco que deja globals.css. */}
-      <BotonReserva className="boton-luz fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-10 cursor-pointer py-4 text-center text-[15px] font-semibold text-white md:hidden">
+      <BotonReserva className="boton-luz fixed inset-x-0 bottom-0 z-10 cursor-pointer rounded-none px-3 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center text-[15px] font-semibold text-white md:hidden">
         Reservar tu hora
       </BotonReserva>
     </>

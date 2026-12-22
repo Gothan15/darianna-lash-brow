@@ -95,7 +95,7 @@ summary:focus-visible {
    su propio morado. Solo en el botón que reserva; al pulsar se hunde 1px
    y la sombra pasa a interior, como un botón de verdad. */
 .boton-luz {
-  border-radius: 999px;
+  border-radius: 10px;
   /* La etiqueta del botón nunca se parte en dos líneas. */
   white-space: nowrap;
   /* Degradado suavizado e interpolado en oklch: sin línea dura donde

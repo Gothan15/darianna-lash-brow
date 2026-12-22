@@ -92,7 +92,7 @@ export default function DialogoReserva() {
               Tu turno quedó apartado: <strong>{tratamiento}</strong>, el {fecha} a las {hora}.
               Darianna te confirma por tu número y te dice cómo enviar la seña.
             </p>
-            <Button asChild className="boton-luz mt-6 h-auto rounded-full px-6 py-3 text-white">
+            <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
               <a href={enlaceWhatsApp(tratamiento.toLowerCase())} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> Avisarle también por WhatsApp
               </a>
@@ -139,7 +139,7 @@ export default function DialogoReserva() {
                   return (
                     <Button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
                       variant={hora === h ? "default" : "outline"}
-                      className={`h-11 rounded-full tabular-nums ${ocupada ? "line-through opacity-50" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : "bg-white"}`}>
+                      className={`h-11 rounded-[10px] tabular-nums ${ocupada ? "line-through opacity-50" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : "bg-white"}`}>
                       {h}
                     </Button>
                   );
@@ -149,7 +149,7 @@ export default function DialogoReserva() {
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
             <Button type="submit" disabled={enviando || !hora}
-              className="boton-luz h-auto rounded-full px-6 py-4 text-base font-semibold text-white">
+              className="boton-luz h-auto rounded-[10px] px-6 py-4 text-base font-semibold text-white">
               {enviando ? "Apartando tu turno…" : "Apartar este turno"}
             </Button>
           </form>
