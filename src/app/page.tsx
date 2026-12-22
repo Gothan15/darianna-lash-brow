@@ -11,6 +11,7 @@ import Acordeon from "@/components/Acordeon";
 import Confianza from "@/components/Confianza";
 import FotoRevelada from "@/components/FotoRevelada";
 import BotonReserva from "@/components/BotonReserva";
+import Mapa from "@/components/Mapa";
 import { Button } from "@/components/ui/button";
 import { tasaUsdHoy, type TasaDia } from "@/lib/tasa";
 import {
@@ -238,9 +239,10 @@ export default async function Pagina() {
                 </dd>
               </div>
             </dl>
-            <Button asChild variant="ghost" className="mt-6 h-auto self-start rounded-[10px] px-4 py-2 font-semibold text-morado hover:bg-morado/5 hover:text-morado-oscuro"><a href="https://maps.app.goo.gl/4PWK2UGEVY4w3DyHA" target="_blank" rel="noopener noreferrer">Cómo llegar en Google Maps</a></Button>
           </div>
         </section>
+
+        <Mapa />
 
         {/* Preguntas frecuentes con datos del negocio, sin relleno. */}
         <section className="px-5 py-16 sm:px-8 md:py-24 lg:px-14">

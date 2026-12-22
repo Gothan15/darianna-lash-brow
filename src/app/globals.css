@@ -331,3 +331,20 @@ h3 {
 
 /* Barra fija de reserva: de lado a lado, esquinas rectas, sin flotar. */
 .barra-reserva { border-radius: 0 !important; }
+
+/* Pin propio del mapa y controles en la identidad de la casa. */
+.pin-darianna {
+  width: 26px; height: 26px; border-radius: 50% 50% 50% 0;
+  background: var(--color-morado); transform: rotate(-45deg);
+  border: 3px solid #fff; box-shadow: 0 8px 20px rgba(109,40,168,.5);
+  cursor: pointer;
+}
+.maplibregl-ctrl-group { border-radius: 10px !important; overflow: hidden; box-shadow: 0 8px 24px rgba(23,18,31,.18) !important; }
+.maplibregl-ctrl-attrib { font-size: 10px; opacity: .7; }
+
+/* Textura de papel: grano fino sobre toda la página, detrás del texto. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  opacity: .5; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0 0.12 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
