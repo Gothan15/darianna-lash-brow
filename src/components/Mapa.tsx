@@ -29,11 +29,11 @@ export default function Mapa() {
           for (const capa of estilo.layers ?? []) {
             const id = String(capa.id).toLowerCase();
             capa.paint = capa.paint ?? {};
-            if (id.includes("water")) capa.paint["fill-color"] = "#c9a6ec";
-            else if (id.includes("park") || id.includes("grass") || id.includes("wood"))
+            if (capa.type === "fill" && id.includes("water")) capa.paint["fill-color"] = "#c9a6ec";
+            else if (capa.type === "fill" && (id.includes("park") || id.includes("grass") || id.includes("wood")))
               capa.paint["fill-color"] = "#e7dcf5";
             else if (capa.type === "background") capa.paint["background-color"] = "#f7f6f9";
-            else if (id.includes("building")) capa.paint["fill-color"] = "#e3dcea";
+            else if (capa.type === "fill" && id.includes("building")) capa.paint["fill-color"] = "#e3dcea";
             else if (capa.type === "line" && (id.includes("motorway") || id.includes("trunk") || id.includes("primary")))
               capa.paint["line-color"] = "#6d28a8";
             else if (capa.type === "line") capa.paint["line-color"] = "#ffffff";
