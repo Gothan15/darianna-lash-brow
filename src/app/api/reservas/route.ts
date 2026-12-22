@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  HORAS, ahoraHabana, crearReserva, horasOcupadas, leerReservas, validarTurno,
+  HORAS, ahoraHabana, crearReserva, horasOcupadas, horasPasadas, leerReservas, validarTurno,
 } from "@/lib/reservas";
 import { serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
@@ -10,7 +10,7 @@ const TRATAMIENTOS = [...serviciosPestanas, ...serviciosCejas].map((s) => s.nomb
 export async function GET(req: Request) {
   const fecha = new URL(req.url).searchParams.get("fecha") ?? "";
   const ocupadas = await horasOcupadas(fecha);
-  return NextResponse.json({ fecha, horas: HORAS, ocupadas });
+  return NextResponse.json({ fecha, horas: HORAS, ocupadas, pasadas: horasPasadas(fecha) });
 }
 
 export async function POST(req: Request) {

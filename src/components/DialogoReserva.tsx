@@ -16,13 +16,30 @@ import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { enlaceWhatsAppReserva, listaNatural, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
+import { cupVisible, enlaceWhatsAppReserva, listaNatural, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
 
 const servicios = [...serviciosPestanas, ...serviciosCejas];
 const tratamientos = servicios.map((s) => s.nombre);
 
 function aFecha(dia: Date) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana" }).format(dia);
+}
+
+// Primer día con turno apartable: de noche o en domingo, el diálogo abre
+// ya en el próximo día laborable en vez de enseñar horas muertas.
+function primerDiaReservable() {
+  const dia = new Date();
+  if (dia.getHours() >= 16) dia.setDate(dia.getDate() + 1);
+  while (dia.getDay() === 0) dia.setDate(dia.getDate() + 1);
+  return dia;
+}
+
+function fechaHoraLegible(fecha: string, hora: string) {
+  const dia = new Date(`${fecha}T12:00:00`).toLocaleDateString("es-CU", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+  const h = Number(hora.slice(0, 2));
+  return `el ${dia} a las ${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "de la mañana" : "de la tarde"}`;
 }
 
 export function abrirReserva(tratamiento?: string) {
@@ -34,10 +51,11 @@ export default function DialogoReserva() {
   const [nombre, setNombre] = useState("");
   const [contacto, setContacto] = useState("");
   const [elegidos, setElegidos] = useState<string[]>([tratamientos[0]]);
-  const [dia, setDia] = useState<Date>(new Date());
+  const [dia, setDia] = useState<Date>(primerDiaReservable);
   const [hora, setHora] = useState("");
   const [horas, setHoras] = useState<string[]>([]);
   const [ocupadas, setOcupadas] = useState<string[]>([]);
+  const [pasadas, setPasadas] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [tasa, setTasa] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -49,6 +67,7 @@ export default function DialogoReserva() {
     const datos = await r.json();
     setHoras(datos.horas ?? []);
     setOcupadas(datos.ocupadas ?? []);
+    setPasadas(datos.pasadas ?? []);
     setHora("");
   }, []);
 
@@ -94,7 +113,7 @@ export default function DialogoReserva() {
         {listo ? (
           <div>
             <p className="leading-relaxed">
-              Tu turno quedó apartado: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, el {fecha} a las {hora}.
+              Tu turno quedó apartado: <strong>{listaNatural(elegidos.map((t) => t.toLowerCase()))}</strong>, {fechaHoraLegible(fecha, hora)}.
               Darianna te confirma por tu número y te dice cómo enviar la seña.
             </p>
             <Button asChild className="boton-luz mt-6 h-auto rounded-[10px] px-6 py-3 text-white">
@@ -133,7 +152,7 @@ export default function DialogoReserva() {
                         className="size-5 rounded-md data-[state=checked]:border-morado data-[state=checked]:bg-morado" />
                       <span className="flex-1 font-medium">{servicio.nombre}</span>
                       <span className="font-titular text-lg font-semibold tabular-nums">
-                        {servicio.precioUsd} USD
+                        {precioVisible(servicio.precioUsd)}
                       </span>
                     </label>
                   );
@@ -149,11 +168,11 @@ export default function DialogoReserva() {
                       .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100,
                   )}
                   {tasa &&
-                    ` · ${Math.round(
-                      (servicios
+                    ` · ${cupVisible(Math.round(
+                      ((servicios
                         .filter((x) => elegidos.includes(x.nombre))
-                        .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100) * tasa,
-                    ).toLocaleString("es-CU")} CUP`}
+                        .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100) * tasa) / 10,
+                    ) * 10)}`}
                 </p>
               )}
             </fieldset>
@@ -170,14 +189,22 @@ export default function DialogoReserva() {
               </legend>
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {horas.map((h) => {
-                  const ocupada = ocupadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x));
+                  const bloque = horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length);
+                  const motivo = ocupadas.includes(h)
+                    ? "ocupada"
+                    : pasadas.includes(h)
+                      ? "ya pasó"
+                      : horas.indexOf(h) + elegidos.length > horas.length ||
+                          bloque.some((x) => ocupadas.includes(x) || pasadas.includes(x))
+                        ? "no cabe"
+                        : "";
                   return (
-                    <Button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
+                    <Button key={h} type="button" disabled={Boolean(motivo)} onClick={() => setHora(h)}
                       variant={hora === h ? "default" : "outline"}
-                      className={`h-11 rounded-[10px] tabular-nums ${ocupada ? "border-red-200 bg-red-50 text-red-900 line-through opacity-70" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : ocupada ? "" : "bg-white"}`}>
+                      className={`h-11 rounded-[10px] tabular-nums ${motivo === "ocupada" ? "border-red-200 bg-red-50 text-red-900 line-through opacity-70" : motivo ? "text-gris-texto line-through opacity-60" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : motivo ? "" : "bg-white"}`}>
                       <span className="flex flex-col leading-tight">
                         {h}
-                        {ocupada && <span className="text-[10px] font-medium no-underline">ocupada</span>}
+                        {motivo && <span className="text-[10px] font-medium no-underline">{motivo}</span>}
                       </span>
                     </Button>
                   );
@@ -188,12 +215,12 @@ export default function DialogoReserva() {
                   Marcaste {elegidos.length} tratamientos: son {elegidos.length} horas seguidas y el día solo tiene 8. Quita alguno o repártelos en dos visitas.
                 </p>
               )}
-              {elegidos.length > 0 && elegidos.length <= 8 && horas.length > 0 && horas.every((h) => ocupadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x))) && (
+              {elegidos.length > 0 && elegidos.length <= 8 && horas.length > 0 && horas.every((h) => ocupadas.includes(h) || pasadas.includes(h) || horas.indexOf(h) + elegidos.length > horas.length || horas.slice(horas.indexOf(h), horas.indexOf(h) + elegidos.length).some((x) => ocupadas.includes(x) || pasadas.includes(x))) && (
                 <p role="alert" className="mt-3 rounded-[10px] bg-red-50 px-3 py-2 text-sm font-medium text-red-900">
                   Ese día no quedan {elegidos.length} {elegidos.length === 1 ? "hora libre" : "horas libres seguidas"}. Prueba otro día.
                 </p>
               )}
-              <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las horas <span className="font-medium text-red-900 line-through">tachadas en rojo</span> ya están reservadas.</p>
+              <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las horas <span className="font-medium text-red-900 line-through">tachadas en rojo</span> ya están reservadas y las grises ya pasaron.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
             <Button type="submit" disabled={enviando || !hora || elegidos.length === 0 || elegidos.length > 8}

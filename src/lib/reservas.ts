@@ -113,6 +113,15 @@ export function esDomingo(fecha: string) {
   return new Date(`${fecha}T12:00:00Z`).getUTCDay() === 0;
 }
 
+// Horas que ya no se pueden apartar por reloj, separadas de las ocupadas
+// para que el diálogo las nombre como lo que son: «ya pasó», no «ocupada».
+export function horasPasadas(fecha: string) {
+  const hoy = ahoraHabana();
+  if (fecha < hoy.fecha) return [...HORAS];
+  if (fecha > hoy.fecha) return [];
+  return HORAS.filter((h) => Number(h.slice(0, 2)) <= hoy.hora);
+}
+
 export async function horasOcupadas(fecha: string) {
   const reservas = await leerReservas();
   const ocupadas: string[] = [];
