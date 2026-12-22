@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cupVisible, enlaceWhatsAppReserva, listaNatural, precioVisible, serviciosCejas, serviciosPestanas } from "@/data/negocio";
@@ -126,12 +127,17 @@ export default function DialogoReserva() {
           <form onSubmit={enviar} className="grid gap-5">
             <div className="grid gap-2">
               <Label htmlFor="reserva-nombre">Tu nombre</Label>
-              <Input id="reserva-nombre" required value={nombre} autoComplete="name"
+              <Input id="reserva-nombre" required minLength={2} maxLength={60} value={nombre} autoComplete="name"
                 onChange={(e) => setNombre(e.target.value)} className="h-12 rounded-xl bg-white text-base" />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="reserva-contacto">Número de contacto</Label>
               <PhoneInput id="reserva-contacto" value={contacto} onChange={setContacto} />
+              {contacto && !isValidPhoneNumber(contacto) && (
+                <p role="alert" className="text-sm font-medium text-red-800">
+                  Ese número no parece válido: en Cuba son 8 dígitos tras el +53.
+                </p>
+              )}
             </div>
             <fieldset>
               <legend className="flex items-center gap-2 text-sm font-medium">
@@ -223,7 +229,7 @@ export default function DialogoReserva() {
               <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las horas <span className="font-medium text-red-900 line-through">tachadas en rojo</span> ya están reservadas y las grises ya pasaron.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
-            <Button type="submit" disabled={enviando || !hora || elegidos.length === 0 || elegidos.length > 8}
+            <Button type="submit" disabled={enviando || !hora || elegidos.length === 0 || elegidos.length > 8 || nombre.trim().length < 2 || !isValidPhoneNumber(contacto)}
               className="boton-luz h-auto rounded-[10px] px-6 py-4 text-base font-semibold text-white">
               {enviando ? "Apartando tu turno…" : "Apartar este turno"}
             </Button>

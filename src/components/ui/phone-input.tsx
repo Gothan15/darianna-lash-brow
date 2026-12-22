@@ -30,6 +30,7 @@ export function PhoneInput({
       id={id}
       international
       countryCallingCodeEditable={false}
+      limitMaxLength
       inputComponent={CampoTelefono}
       defaultCountry="CU"
       value={value || undefined}

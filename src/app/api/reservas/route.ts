@@ -22,9 +22,16 @@ export async function POST(req: Request) {
   const tratamiento = tratamientos.join(" + ");
   const fecha = String(datos?.fecha ?? "");
   const hora = String(datos?.hora ?? "");
-  if (nombre.length < 2) return NextResponse.json({ error: "Escribe tu nombre." }, { status: 400 });
-  if (contacto.replace(/\D/g, "").length < 8)
-    return NextResponse.json({ error: "Escribe un número de contacto válido." }, { status: 400 });
+  if (nombre.length < 2 || nombre.length > 60 || /\d|https?:|www\./i.test(nombre))
+    return NextResponse.json({ error: "Escribe tu nombre, sin números ni enlaces." }, { status: 400 });
+  const digitosContacto = contacto.replace(/\D/g, "");
+  const telefonoValido = contacto.startsWith("+53")
+    ? /^\+53\d{8}$/.test(contacto.replace(/[\s-]/g, ""))
+    : /^\+\d{8,15}$/.test(contacto.replace(/[\s-]/g, ""));
+  if (!telefonoValido || digitosContacto.length > 15)
+    return NextResponse.json(
+      { error: "Escribe un número de contacto válido: en Cuba son 8 dígitos tras el +53." },
+      { status: 400 });
   if (!tratamientos.length || tratamientos.some((t) => !TRATAMIENTOS.includes(t)))
     return NextResponse.json({ error: "Elige al menos un tratamiento." }, { status: 400 });
   const duracion = tratamientos.length;
