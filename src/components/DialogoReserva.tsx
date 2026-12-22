@@ -100,7 +100,7 @@ export default function DialogoReserva() {
     const datos = await r.json().catch(() => ({}));
     setEnviando(false);
     if (!r.ok) { setError(datos.error ?? "No se pudo reservar. Inténtalo otra vez."); cargarHoras(fecha); return; }
-    if (datos.token) localStorage.setItem("darianna-token", datos.token);
+    if (datos.token) { localStorage.setItem("darianna-token", datos.token); window.dispatchEvent(new Event("cita-apartada")); }
     setListo(true);
   }
 

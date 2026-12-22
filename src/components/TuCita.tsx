@@ -12,6 +12,7 @@ const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto"
 export default function TuCita() {
   const [cita, setCita] = useState<Cita | null>(null);
   const [confirmando, setConfirmando] = useState(false);
+  const [aviso, setAviso] = useState("");
 
   useEffect(() => {
     // Enlace mágico de recuperación: el token viaja en el fragmento #,
@@ -21,12 +22,35 @@ export default function TuCita() {
       localStorage.setItem("darianna-token", m[1]);
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
-    const token = localStorage.getItem("darianna-token");
-    if (!token) return;
-    fetch("/api/mi-reserva", { headers: { "x-token": token }, cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (d?.reserva) setCita(d.reserva); })
-      .catch(() => {});
+    let estadoPrevio = "";
+    const consultar = () => {
+      const token = localStorage.getItem("darianna-token");
+      if (!token) return;
+      fetch("/api/mi-reserva", { headers: { "x-token": token }, cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d?.reserva) return;
+          if (estadoPrevio && d.reserva.estado !== estadoPrevio) {
+            const texto = d.reserva.estado === "confirmada"
+              ? "Tu cita quedó confirmada."
+              : d.reserva.estado === "cancelada"
+                ? "Tu cita fue cancelada. Escríbele a Darianna para apartar otra hora."
+                : "";
+            if (texto) {
+              setAviso(texto);
+              if ("Notification" in window && Notification.permission === "granted")
+                new Notification("Darianna Lash & Brow", { body: texto });
+            }
+          }
+          estadoPrevio = d.reserva.estado;
+          setCita(d.reserva);
+        })
+        .catch(() => {});
+    };
+    consultar();
+    const id = setInterval(consultar, 20000);
+    window.addEventListener("cita-apartada", consultar);
+    return () => { clearInterval(id); window.removeEventListener("cita-apartada", consultar); };
   }, []);
 
   if (!cita) return null;
@@ -41,7 +65,13 @@ export default function TuCita() {
     setConfirmando(false);
   }
 
-  return (
+  return (<>
+    {aviso && (
+      <div role="alert" className="fixed inset-x-4 top-16 z-50 mx-auto max-w-md rounded-[10px] bg-morado px-5 py-4 text-center font-semibold text-white shadow-[0_24px_60px_-16px_rgba(109,40,168,0.7)]">
+        {aviso}
+        <button onClick={() => setAviso("")} className="ml-3 underline underline-offset-4">Entendido</button>
+      </div>
+    )}
     <div className="fixed inset-x-0 top-0 z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-tinta px-4 py-2 text-center text-sm text-white">
       <span className="flex items-center gap-2">
         <CalendarClock className="size-4 text-morado-claro" aria-hidden="true" />
@@ -60,6 +90,11 @@ export default function TuCita() {
           <X className="size-3.5" aria-hidden="true" /> Cancelar
         </button>
       ))}
+      {"Notification" in window && Notification.permission === "default" && cita.estado !== "cancelada" && (
+        <button onClick={() => Notification.requestPermission()} className="font-medium text-morado-claro underline underline-offset-4">
+          Avisarme si cambia
+        </button>
+      )}
     </div>
-  );
+  </>);
 }
