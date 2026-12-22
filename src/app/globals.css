@@ -152,9 +152,9 @@ summary:focus-visible {
 /* El botón fijo de WhatsApp solo existe en móvil; se deja hueco al final
    para que nunca tape el pie de página. */
 @media (max-width: 767px) {
-  body {
-    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
-    background: var(--color-tinta);
+  /* El hueco lo deja el propio pie, en su color: nada de franja blanca. */
+  footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
 
