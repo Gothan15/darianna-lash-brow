@@ -5,7 +5,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { enlaceWhatsApp, negocio } from "@/data/negocio";
+import BotonReserva from "@/components/BotonReserva";
+import { negocio } from "@/data/negocio";
 
 export default function PaginaLegal({
   titulo,
@@ -29,14 +30,9 @@ export default function PaginaLegal({
         {children}
 
         <div className="mt-14 flex flex-wrap items-center gap-4 border-t border-linea pt-8">
-          <a
-            href={enlaceWhatsApp()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="boton-luz px-7 py-4 font-semibold text-white"
-          >
-            Reservar por WhatsApp
-          </a>
+          <BotonReserva className="boton-luz cursor-pointer px-7 py-4 font-semibold text-white">
+            Reservar tu hora
+          </BotonReserva>
           <Link
             href="/"
             className="font-semibold text-morado underline-offset-4 hover:underline"

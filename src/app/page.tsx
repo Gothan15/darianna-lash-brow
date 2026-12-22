@@ -73,19 +73,19 @@ function GrupoServicios({
 // el orden se lee solo y el número grande dolía más que ayudaba.
 const pasosReserva = [
   {
-    titulo: "Escribe por WhatsApp",
+    titulo: "Elige tratamiento y hora aquí",
     texto:
-      "Toca el servicio que quieres y el mensaje sale ya escrito. Solo añade el día que te viene bien.",
+      "Toca «Reservar tu hora», marca uno o varios tratamientos y escoge el día y una hora libre. Las ocupadas salen tachadas.",
   },
   {
-    titulo: "Darianna confirma la hora",
+    titulo: "Deja tu nombre y tu número",
     texto:
-      "Atiende de lunes a sábado, de 9:00 a. m. a 5:00 p. m., y cada servicio ocupa una hora.",
+      "Con eso tu turno queda apartado en la agenda, de lunes a sábado, de 9:00 a. m. a 5:00 p. m.",
   },
   {
-    titulo: "Aparta con la seña",
+    titulo: "Confirma con la seña",
     texto:
-      "La cita se aparta con la mitad del precio del servicio. Al escribir, Darianna te dice cómo enviarla.",
+      "La lashista te escribe a tu número y te dice cómo enviar la mitad del precio. Con la seña, tu cita queda confirmada.",
   },
   {
     titulo: "Ven a tu hora",
@@ -98,7 +98,7 @@ function preguntasDe(tasa: TasaDia) {
   {
     pregunta: "¿Atiende sin cita?",
     respuesta:
-      "No: todo es con cita previa por WhatsApp, para que tu hora sea solo tuya.",
+      "No: todo es con cita previa. Apartas tu hora aquí en la página y queda solo para ti. Si tienes una duda, el WhatsApp sigue abierto.",
   },
   {
     pregunta: "¿Cuánto dura cada servicio?",
@@ -223,7 +223,7 @@ export default async function Pagina() {
               <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
                 <dt className="font-medium">Citas</dt>
                 <dd className="text-right text-gris-texto">
-                  Solo con cita previa por WhatsApp
+                  Solo con cita previa, apartada aquí en la página
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-6 border-y border-linea py-4">

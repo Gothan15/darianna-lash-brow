@@ -1,9 +1,11 @@
 // Página 404 propia: quien llegue a una dirección que no existe cae en la
 // identidad del negocio y tiene dos salidas claras, volver al inicio o
-// reservar por WhatsApp. Nada de la pantalla pelada que trae Next.
+// reservar en el mismo diálogo de la página. Nada de la pantalla pelada
+// que trae Next.
 
 import Link from "next/link";
-import { enlaceWhatsApp, negocio } from "@/data/negocio";
+import BotonReserva from "@/components/BotonReserva";
+import { negocio } from "@/data/negocio";
 
 export default function NoEncontrada() {
   return (
@@ -19,17 +21,12 @@ export default function NoEncontrada() {
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-blanco-frio/80">
           El enlace que seguiste no lleva a ningún servicio. Vuelve al inicio
-          para ver precios y horario, o reserva directo por WhatsApp.
+          para ver precios y horario, o reserva tu hora aquí mismo.
         </p>
         <div className="mt-9 flex flex-wrap items-center gap-4">
-          <a
-            href={enlaceWhatsApp()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="boton-luz px-7 py-4 font-semibold text-white"
-          >
-            Reservar por WhatsApp
-          </a>
+          <BotonReserva className="boton-luz cursor-pointer px-7 py-4 font-semibold text-white">
+            Reservar tu hora
+          </BotonReserva>
           <Link
             href="/"
             className="border border-blanco-frio/40 px-7 py-4 font-semibold text-blanco-frio transition-colors hover:border-morado-claro hover:text-morado-claro"

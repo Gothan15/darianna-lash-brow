@@ -27,14 +27,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://darianna-lash-brow.vercel.app"),
   title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
   description:
-    "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Cita previa por WhatsApp, lun a sáb 9:00 a. m. a 5:00 p. m. Pago en CUP al cambio del día.",
+    "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Reserva tu hora en la página, lun a sáb 9:00 a. m. a 5:00 p. m. Pago en CUP al cambio del día.",
   // Vista previa al compartir por WhatsApp o Instagram: sin esto, el enlace
   // sale pelado. La foto es la provisional de portada; al poner trabajos
   // reales de Darianna, cambiar también esta ruta.
   openGraph: {
     title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
     description:
-      "Pestañas de punto 3 USD y cejas 4K 4 USD. Cita previa por WhatsApp, lunes a sábado de 9:00 a. m. a 5:00 p. m.",
+      "Pestañas de punto 3 USD y cejas 4K 4 USD. Reserva tu hora en la página, lunes a sábado de 9:00 a. m. a 5:00 p. m.",
     type: "website",
     url: "https://darianna-lash-brow.vercel.app",
     locale: "es_CU",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Darianna Lash & Brow: pestañas y cejas en Luyanó",
     description:
-      "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Cita previa por WhatsApp.",
+      "Pestañas de punto 3 USD y cejas 4K 4 USD en Luyanó. Reserva tu hora en la página.",
     images: ["/images/compartir-1200x630.jpg"],
   },
 };
