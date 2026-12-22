@@ -292,33 +292,42 @@ export default async function Pagina() {
         </section>
       </main>
 
-      <footer className="bg-tinta px-5 py-12 text-blanco-frio sm:px-8 lg:px-14">
-        <p className="font-titular text-3xl font-semibold">{negocio.nombre}</p>
-        <p className="mt-3 text-blanco-frio/75">
-          {negocio.direccion}, {negocio.zona}
-        </p>
-        <p className="mt-1 text-blanco-frio/75">
-          {negocio.horario} WhatsApp {negocio.whatsappVisible}
-        </p>
-        <p className="mt-8 max-w-xl text-sm leading-relaxed text-blanco-frio/70">
-          Fotografías provisionales de Pexels (Antoni Shkraba, Nataliya
-          Vaitkevich y Angela Roma), a cambiar por trabajos reales de Darianna.
-        </p>
-        {/* Enlaces legales del pie: privacidad y términos de reserva. */}
-        <p className="mt-6 flex gap-6 text-sm text-blanco-frio/75">
-          <Link
-            href="/privacidad"
-            className="underline-offset-4 hover:text-morado-claro hover:underline"
-          >
-            Privacidad
-          </Link>
-          <Link
-            href="/terminos"
-            className="underline-offset-4 hover:text-morado-claro hover:underline"
-          >
-            Términos de reserva
-          </Link>
-        </p>
+      <footer className="bg-tinta px-5 py-14 text-blanco-frio sm:px-8 lg:px-14">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="font-titular text-4xl font-semibold">{negocio.nombre}</p>
+            <p className="mt-3 max-w-sm leading-relaxed text-blanco-frio/75">
+              Pestañas y cejas con cita previa en Luyanó. Te despiertas ya
+              arreglada.
+            </p>
+          </div>
+          <div className="lg:col-span-4">
+            <p className="font-medium">Dónde y cuándo</p>
+            <p className="mt-3 leading-relaxed text-blanco-frio/75">
+              {negocio.direccion}, {negocio.zona}
+            </p>
+            <p className="mt-1 text-blanco-frio/75">{negocio.horario}</p>
+            <p className="mt-1 text-blanco-frio/75">
+              WhatsApp {negocio.whatsappVisible}
+            </p>
+          </div>
+          <div className="lg:col-span-3">
+            <p className="font-medium">Legal</p>
+            <p className="mt-3 flex flex-col gap-2 text-sm text-blanco-frio/75">
+              <Link href="/privacidad" className="underline-offset-4 hover:text-morado-claro hover:underline">
+                Privacidad
+              </Link>
+              <Link href="/terminos" className="underline-offset-4 hover:text-morado-claro hover:underline">
+                Términos de reserva
+              </Link>
+            </p>
+            <p className="mt-6 text-sm leading-relaxed text-blanco-frio/60">
+              Fotografías provisionales de Pexels (Antoni Shkraba, Nataliya
+              Vaitkevich y Angela Roma), a cambiar por trabajos reales de
+              Darianna.
+            </p>
+          </div>
+        </div>
       </footer>
 
       {/* Botón fijo solo en móvil: la reserva siempre a un toque,
