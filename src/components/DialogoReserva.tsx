@@ -161,13 +161,16 @@ export default function DialogoReserva() {
                   return (
                     <Button key={h} type="button" disabled={ocupada} onClick={() => setHora(h)}
                       variant={hora === h ? "default" : "outline"}
-                      className={`h-11 rounded-[10px] tabular-nums ${ocupada ? "line-through opacity-50" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : "bg-white"}`}>
-                      {h}
+                      className={`h-11 rounded-[10px] tabular-nums ${ocupada ? "border-red-200 bg-red-50 text-red-900 line-through opacity-70" : ""} ${hora === h ? "bg-morado text-white hover:bg-morado-oscuro" : ocupada ? "" : "bg-white"}`}>
+                      <span className="flex flex-col leading-tight">
+                        {h}
+                        {ocupada && <span className="text-[10px] font-medium no-underline">ocupada</span>}
+                      </span>
                     </Button>
                   );
                 })}
               </div>
-              <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las tachadas ya están ocupadas.</p>
+              <p className="mt-2 text-sm text-gris-texto">Cada turno dura una hora. Las horas <span className="font-medium text-red-900 line-through">tachadas en rojo</span> ya están reservadas.</p>
             </fieldset>
             {error && <p role="alert" className="text-sm font-medium text-red-800">{error}</p>}
             <Button type="submit" disabled={enviando || !hora || elegidos.length === 0}
