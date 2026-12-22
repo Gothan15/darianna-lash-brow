@@ -38,6 +38,7 @@ export default function DialogoReserva() {
   const [horas, setHoras] = useState<string[]>([]);
   const [ocupadas, setOcupadas] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [tasa, setTasa] = useState<number | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [listo, setListo] = useState(false);
   const fecha = aFecha(dia);
@@ -48,6 +49,10 @@ export default function DialogoReserva() {
     setHoras(datos.horas ?? []);
     setOcupadas(datos.ocupadas ?? []);
     setHora("");
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/tasa").then((r) => r.json()).then((d) => setTasa(d.valor ?? null)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -144,6 +149,12 @@ export default function DialogoReserva() {
                       .filter((x) => elegidos.includes(x.nombre))
                       .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100,
                   )} USD
+                  {tasa &&
+                    ` · ${Math.round(
+                      (servicios
+                        .filter((x) => elegidos.includes(x.nombre))
+                        .reduce((suma, x) => suma + Math.round(x.precioUsd * 100), 0) / 100) * tasa,
+                    ).toLocaleString("es-CU")} CUP`}
                 </p>
               )}
             </fieldset>
