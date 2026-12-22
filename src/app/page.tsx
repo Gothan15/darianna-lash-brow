@@ -238,7 +238,7 @@ export default async function Pagina() {
               </div>
             </dl>
             <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${negocio.direccion}, ${negocio.zona}`)}`}
+              href="https://maps.app.goo.gl/4PWK2UGEVY4w3DyHA"
               target="_blank"
               rel="noopener noreferrer"
               className="mt-8 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
