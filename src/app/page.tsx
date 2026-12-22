@@ -203,7 +203,7 @@ export default async function Pagina() {
               encuadre="object-[60%_45%]"
             />
           </div>
-          <div className="order-1 px-5 py-16 sm:px-8 md:order-2 md:col-span-7 md:py-24 lg:px-14">
+          <div className="order-1 flex flex-col justify-center px-5 py-16 sm:px-8 md:order-2 md:col-span-7 md:py-24 lg:px-14">
             <h2 className="font-titular text-4xl font-semibold sm:text-5xl">
               Dónde queda
             </h2>
@@ -212,7 +212,7 @@ export default async function Pagina() {
             </p>
             <p className="mt-3 text-lg text-gris-texto">{negocio.zona}</p>
 
-            <dl className="mt-12 max-w-lg">
+            <dl className="mt-12 w-full">
               <div className="flex items-baseline justify-between gap-6 border-t border-linea py-4">
                 <dt className="font-medium">Horario</dt>
                 <dd className="text-right text-gris-texto">{negocio.horarioCorto}</dd>
@@ -237,6 +237,14 @@ export default async function Pagina() {
                 </dd>
               </div>
             </dl>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${negocio.direccion}, ${negocio.zona}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-8 font-medium text-morado underline decoration-2 underline-offset-6 hover:text-morado-oscuro"
+            >
+              Cómo llegar en Google Maps
+            </a>
           </div>
         </section>
 
