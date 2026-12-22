@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { negocio } from "@/data/negocio";
-import "maplibre-gl/dist/maplibre-gl.css";
+import "leaflet/dist/leaflet.css";
 
 const CENTRO: [number, number] = [-82.3587, 23.1064]; // Compromiso y Reforma, Luyanó
 
@@ -21,38 +21,16 @@ export default function Mapa() {
       async (entradas) => {
         if (!entradas[0].isIntersecting || mapa) return;
         observador.disconnect();
-        const maplibregl = await import("maplibre-gl");
-        const m = new maplibregl.Map({
-          container: nodo,
-          style: "https://tiles.openfreemap.org/styles/positron",
-          center: CENTRO,
-          zoom: 15,
-          attributionControl: { compact: true },
-        });
-        m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-        m.on("load", () => {
-          m.resize();
-          for (const capa of m.getStyle().layers ?? []) {
-            const id = capa.id.toLowerCase();
-            try {
-              if (capa.type === "background") m.setPaintProperty(capa.id, "background-color", "#efe9f7");
-              else if (capa.type === "fill" && id.includes("water")) m.setPaintProperty(capa.id, "fill-color", "#c9a6ec");
-              else if (capa.type === "fill" && (id.includes("park") || id.includes("grass") || id.includes("wood"))) m.setPaintProperty(capa.id, "fill-color", "#e7dcf5");
-              else if (capa.type === "fill" && id.includes("building")) m.setPaintProperty(capa.id, "fill-color", "#e3dcea");
-              else if (capa.type === "line" && id.includes("casing")) m.setPaintProperty(capa.id, "line-color", "#b79ad9");
-              else if (capa.type === "line" && (id.includes("motorway") || id.includes("trunk") || id.includes("primary"))) m.setPaintProperty(capa.id, "line-color", "#6d28a8");
-              else if (capa.type === "symbol") {
-                m.setPaintProperty(capa.id, "text-color", "#17121f");
-                m.setPaintProperty(capa.id, "text-halo-color", "#f7f6f9");
-              }
-            } catch { /* capa sin esa propiedad: se queda como viene */ }
-          }
-        });
-        m.scrollZoom.disable();
-        const pin = document.createElement("div");
-        pin.className = "pin-darianna";
-        pin.setAttribute("aria-label", negocio.direccion);
-        new maplibregl.Marker({ element: pin }).setLngLat(CENTRO).addTo(m);
+        const L = await import("leaflet");
+        const m = L.map(nodo, { scrollWheelZoom: false, attributionControl: true })
+          .setView([CENTRO[1], CENTRO[0]], 16);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          maxZoom: 19,
+        }).addTo(m);
+        const pin = L.divIcon({ className: "", html: '<div class="pin-darianna"></div>', iconSize: [26, 26], iconAnchor: [13, 24] });
+        L.marker([CENTRO[1], CENTRO[0]], { icon: pin, title: negocio.direccion }).addTo(m);
+        setTimeout(() => m.invalidateSize(), 300);
         mapa = m;
       },
       { rootMargin: "300px" },

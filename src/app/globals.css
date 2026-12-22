@@ -348,3 +348,9 @@ body::before {
   opacity: .5; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0 0.12 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* Mapa Leaflet con tinte de la casa */
+.leaflet-tile-pane { filter: sepia(.25) hue-rotate(215deg) saturate(.55) brightness(1.02); }
+.leaflet-container { font-family: inherit; background: #f3edf9; }
+.leaflet-bar a { color: #6d28a8; border-radius: 8px; }
+.leaflet-control-attribution { font-size: 10px; color: #4e4757; }
