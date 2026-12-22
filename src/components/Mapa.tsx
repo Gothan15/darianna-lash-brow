@@ -6,6 +6,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { negocio } from "@/data/negocio";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 const CENTRO: [number, number] = [-82.3587, 23.1064]; // Compromiso y Reforma, Luyanó
 
@@ -21,7 +22,6 @@ export default function Mapa() {
         if (!entradas[0].isIntersecting || mapa) return;
         observador.disconnect();
         const maplibregl = await import("maplibre-gl");
-        await import("maplibre-gl/dist/maplibre-gl.css");
         const estilo = await fetch("https://tiles.openfreemap.org/styles/liberty")
           .then((r) => r.json())
           .catch(() => null);
@@ -55,6 +55,7 @@ export default function Mapa() {
         });
         m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
         m.scrollZoom.disable();
+        m.on("load", () => m.resize());
         const pin = document.createElement("div");
         pin.className = "pin-darianna";
         pin.setAttribute("aria-label", negocio.direccion);
